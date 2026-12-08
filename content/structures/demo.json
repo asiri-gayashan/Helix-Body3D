@@ -1,0 +1,214 @@
+{
+  "structures": [
+    {
+      "id": "demo-skull",
+      "names": {
+        "en": "Skull (demo shape)",
+        "la": "Cranium"
+      },
+      "system": "skeletal",
+      "region": "head-neck",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-vertebral-column",
+      "names": {
+        "en": "Vertebral column (demo shape)",
+        "la": "Columna vertebralis"
+      },
+      "system": "skeletal",
+      "region": "back",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-rib-cage",
+      "names": {
+        "en": "Rib cage (demo shape)",
+        "la": "Cavea thoracis"
+      },
+      "system": "skeletal",
+      "region": "thorax",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-pelvis",
+      "names": {
+        "en": "Pelvis (demo shape)",
+        "la": "Pelvis"
+      },
+      "system": "skeletal",
+      "region": "pelvis",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-humerus-left",
+      "names": {
+        "en": "Left humerus (demo shape)",
+        "la": "Humerus sinister"
+      },
+      "system": "skeletal",
+      "region": "upper-limb",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-humerus-right",
+      "names": {
+        "en": "Right humerus (demo shape)",
+        "la": "Humerus dexter"
+      },
+      "system": "skeletal",
+      "region": "upper-limb",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-radius-left",
+      "names": {
+        "en": "Left radius (demo shape)",
+        "la": "Radius sinister"
+      },
+      "system": "skeletal",
+      "region": "upper-limb",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-radius-right",
+      "names": {
+        "en": "Right radius (demo shape)",
+        "la": "Radius dexter"
+      },
+      "system": "skeletal",
+      "region": "upper-limb",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-femur-left",
+      "names": {
+        "en": "Left femur (demo shape)",
+        "la": "Femur sinistrum"
+      },
+      "system": "skeletal",
+      "region": "lower-limb",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-femur-right",
+      "names": {
+        "en": "Right femur (demo shape)",
+        "la": "Femur dextrum"
+      },
+      "system": "skeletal",
+      "region": "lower-limb",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-tibia-left",
+      "names": {
+        "en": "Left tibia (demo shape)",
+        "la": "Tibia sinistra"
+      },
+      "system": "skeletal",
+      "region": "lower-limb",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-tibia-right",
+      "names": {
+        "en": "Right tibia (demo shape)",
+        "la": "Tibia dextra"
+      },
+      "system": "skeletal",
+      "region": "lower-limb",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-lung-left",
+      "names": {
+        "en": "Left lung (demo shape)",
+        "la": "Pulmo sinister"
+      },
+      "system": "respiratory",
+      "region": "thorax",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-lung-right",
+      "names": {
+        "en": "Right lung (demo shape)",
+        "la": "Pulmo dexter"
+      },
+      "system": "respiratory",
+      "region": "thorax",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "demo-heart",
+      "names": {
+        "en": "Heart (demo shape)",
+        "la": "Cor"
+      },
+      "system": "cardiovascular",
+      "region": "thorax",
+      "description": "Placeholder shape used to build and test loading, selection and detail swapping. Real anatomy replaces it once BodyParts3D and Human Reference Atlas data are processed.",
+      "sources": [],
+      "review": {
+        "status": "draft"
+      }
+    }
+  ]
+}

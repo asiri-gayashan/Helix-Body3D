@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Raw and built 3D data never go into git (see asset-pipeline/README.md)
+asset-pipeline/raw/
+asset-pipeline/out/
+apps/web/public/models/bodyparts3d/
+
+# Test output
+test-results/
+playwright-report/
+
+# Local env
+.env
+.env.*
+!.env.example

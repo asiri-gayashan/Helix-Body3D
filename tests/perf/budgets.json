@@ -1,0 +1,29 @@
+{
+  "$comment": "Speed budgets (ADR 0003). Sizes are gzip KB; the CDN serves Brotli, which is smaller. A build that breaks a budget fails CI. Raise a budget only with a decision record.",
+  "html": {
+    "indexMaxKb": 50
+  },
+  "javascript": {
+    "entryMaxGzipKb": 180,
+    "webglRendererMaxGzipKb": 100,
+    "webgpuRendererMaxGzipKb": 190,
+    "webglPathTotalMaxGzipKb": 280,
+    "webgpuPathTotalMaxGzipKb": 360
+  },
+  "content": {
+    "$comment": "Structure names and descriptions. Loaded in parallel with the 3D data and not needed to rotate or tap, so they are not part of the JavaScript path totals.",
+    "chunkPrefixes": ["bodyparts3d-", "demo-"],
+    "maxGzipKb": 120
+  },
+  "models": {
+    "$comment": "Every model set found in apps/web/public/models/ is checked.",
+    "dir": "apps/web/public/models",
+    "chunkMaxKb": 3072,
+    "defaultLowDetailTotalMaxKb": 1024
+  },
+  "timing": {
+    "$comment": "Checked by the e2e test on CI hardware, and by hand on a mid-range Android phone over 4G.",
+    "previewVisibleMs": 500,
+    "modelInteractiveMs": 2000
+  }
+}

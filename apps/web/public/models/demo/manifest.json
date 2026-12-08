@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T07:03:44.444Z",
+  "sources": [
+    "Helix Body3D demo placeholder shapes (not anatomy)"
+  ],
+  "chunks": [
+    {
+      "id": "cardiovascular-thorax-lod1",
+      "url": "cardiovascular-thorax-lod1.4ea17dcfc8.glb",
+      "bytes": 24744,
+      "sha256": "4ea17dcfc82af558adedac30798663f7b4af00db8a740c979e2b210d15a7f290",
+      "system": "cardiovascular",
+      "region": "thorax",
+      "lod": 1,
+      "structures": [
+        "demo-heart"
+      ]
+    },
+    {
+      "id": "cardiovascular-thorax-lod0",
+      "url": "cardiovascular-thorax-lod0.4b0a2e4275.glb",
+      "bytes": 8044,
+      "sha256": "4b0a2e42750c0a851423a9dac549b9feb769ae0fafbd5ad9a04a9970b400f0cc",
+      "system": "cardiovascular",
+      "region": "thorax",
+      "lod": 0,
+      "structures": [
+        "demo-heart"
+      ]
+    },
+    {
+      "id": "respiratory-thorax-lod1",
+      "url": "respiratory-thorax-lod1.d82e0c2b60.glb",
+      "bytes": 41552,
+      "sha256": "d82e0c2b60b21f37d4dd3912ad3a1a8d7f76189ffbd0fe3fa8aac8aeeb657b1f",
+      "system": "respiratory",
+      "region": "thorax",
+      "lod": 1,
+      "structures": [
+        "demo-lung-left",
+        "demo-lung-right"
+      ]
+    },
+    {
+      "id": "respiratory-thorax-lod0",
+      "url": "respiratory-thorax-lod0.63790d1866.glb",
+      "bytes": 15100,
+      "sha256": "63790d1866b7bf4ccb36907ad279618da85d6667d3553974b097193ec920c2fc",
+      "system": "respiratory",
+      "region": "thorax",
+      "lod": 0,
+      "structures": [
+        "demo-lung-left",
+        "demo-lung-right"
+      ]
+    },
+    {
+      "id": "skeletal-back-lod1",
+      "url": "skeletal-back-lod1.0a2809e322.glb",
+      "bytes": 5048,
+      "sha256": "0a2809e3228a89efc7adbcb9eb738784e67e8417372cfbe85a38235c5bf955c5",
+      "system": "skeletal",
+      "region": "back",
+      "lod": 1,
+      "structures": [
+        "demo-vertebral-column"
+      ]
+    },
+    {
+      "id": "skeletal-back-lod0",
+      "url": "skeletal-back-lod0.75699d5531.glb",
+      "bytes": 2668,
+      "sha256": "75699d553139cf32f5f8343d573be0c1000b3bcc68cb6bd9e723add603a182c4",
+      "system": "skeletal",
+      "region": "back",
+      "lod": 0,
+      "structures": [
+        "demo-vertebral-column"
+      ]
+    },
+    {
+      "id": "skeletal-head-neck-lod1",
+      "url": "skeletal-head-neck-lod1.17caf84f50.glb",
+      "bytes": 24900,
+      "sha256": "17caf84f500ff6a1869c8ebc3efe75ff7bd60eb88d3c15447db2448bc5f20a78",
+      "system": "skeletal",
+      "region": "head-neck",
+      "lod": 1,
+      "structures": [
+        "demo-skull"
+      ]
+    },
+    {
+      "id": "skeletal-head-neck-lod0",
+      "url": "skeletal-head-neck-lod0.4784493f24.glb",
+      "bytes": 8124,
+      "sha256": "4784493f2442c894b61eef10231950114bb9b02aefeb76df6ac5cbbdd1e3253b",
+      "system": "skeletal",
+      "region": "head-neck",
+      "lod": 0,
+      "structures": [
+        "demo-skull"
+      ]
+    },
+    {
+      "id": "skeletal-lower-limb-lod1",
+      "url": "skeletal-lower-limb-lod1.955cd215cb.glb",
+      "bytes": 19408,
+      "sha256": "955cd215cbf1be6e43c26ef3d128097d719e1cf675aade8e212656b63d7224c8",
+      "system": "skeletal",
+      "region": "lower-limb",
+      "lod": 1,
+      "structures": [
+        "demo-femur-left",
+        "demo-femur-right",
+        "demo-tibia-left",
+        "demo-tibia-right"
+      ]
+    },
+    {
+      "id": "skeletal-lower-limb-lod0",
+      "url": "skeletal-lower-limb-lod0.c4cc51cb55.glb",
+      "bytes": 14752,
+      "sha256": "c4cc51cb559a5c0183b58d66012445d2a9f2d4cfe0dc8f6ac5e1f4a8dd8bb1fb",
+      "system": "skeletal",
+      "region": "lower-limb",
+      "lod": 0,
+      "structures": [
+        "demo-femur-left",
+        "demo-femur-right",
+        "demo-tibia-left",
+        "demo-tibia-right"
+      ]
+    },
+    {
+      "id": "skeletal-pelvis-lod1",
+      "url": "skeletal-pelvis-lod1.085f80d8a7.glb",
+      "bytes": 26064,
+      "sha256": "085f80d8a7c2c1e4e9380d3cd76e6fbc8cbd56cc7e6794e32f9bae6d64b7bd8e",
+      "system": "skeletal",
+      "region": "pelvis",
+      "lod": 1,
+      "structures": [
+        "demo-pelvis"
+      ]
+    },
+    {
+      "id": "skeletal-pelvis-lod0",
+      "url": "skeletal-pelvis-lod0.c47dbc28b0.glb",
+      "bytes": 8076,
+      "sha256": "c47dbc28b00035772b296976a0989b9dc85566b4aacb53c780b2780bb297f5d9",
+      "system": "skeletal",
+      "region": "pelvis",
+      "lod": 0,
+      "structures": [
+        "demo-pelvis"
+      ]
+    },
+    {
+      "id": "skeletal-thorax-lod1",
+      "url": "skeletal-thorax-lod1.27c907a8e9.glb",
+      "bytes": 24372,
+      "sha256": "27c907a8e9b172a720b79b6ca1615e7000ee2e6afc4ef97c44ff37cd9ca2536e",
+      "system": "skeletal",
+      "region": "thorax",
+      "lod": 1,
+      "structures": [
+        "demo-rib-cage"
+      ]
+    },
+    {
+      "id": "skeletal-thorax-lod0",
+      "url": "skeletal-thorax-lod0.685697f95b.glb",
+      "bytes": 7904,
+      "sha256": "685697f95b948466756b48ae309b8db7693f34107992ea3741e5aa867f82bacf",
+      "system": "skeletal",
+      "region": "thorax",
+      "lod": 0,
+      "structures": [
+        "demo-rib-cage"
+      ]
+    },
+    {
+      "id": "skeletal-upper-limb-lod1",
+      "url": "skeletal-upper-limb-lod1.be1c5eb91b.glb",
+      "bytes": 19476,
+      "sha256": "be1c5eb91b618b8abb3d7158744489b1450175bd3e407292836ae87096ca3ae6",
+      "system": "skeletal",
+      "region": "upper-limb",
+      "lod": 1,
+      "structures": [
+        "demo-humerus-left",
+        "demo-humerus-right",
+        "demo-radius-left",
+        "demo-radius-right"
+      ]
+    },
+    {
+      "id": "skeletal-upper-limb-lod0",
+      "url": "skeletal-upper-limb-lod0.ecfe177586.glb",
+      "bytes": 14640,
+      "sha256": "ecfe177586a74fd923860536f287b2cb99e758fc4383d446c0f51fcff8c573ab",
+      "system": "skeletal",
+      "region": "upper-limb",
+      "lod": 0,
+      "structures": [
+        "demo-humerus-left",
+        "demo-humerus-right",
+        "demo-radius-left",
+        "demo-radius-right"
+      ]
+    }
+  ]
+}

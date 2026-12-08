@@ -1,0 +1,76 @@
+{
+  "systems": [
+    {
+      "id": "skeletal",
+      "name": "Skeletal",
+      "color": "#e9dfcc",
+      "defaultVisible": true
+    },
+    {
+      "id": "muscular",
+      "name": "Muscular",
+      "color": "#c8665a",
+      "defaultVisible": false
+    },
+    {
+      "id": "nervous",
+      "name": "Nervous",
+      "color": "#e8c34f",
+      "defaultVisible": false
+    },
+    {
+      "id": "cardiovascular",
+      "name": "Cardiovascular",
+      "color": "#c0392b",
+      "defaultVisible": false
+    },
+    {
+      "id": "lymphatic",
+      "name": "Lymphatic",
+      "color": "#7fb77e",
+      "defaultVisible": false
+    },
+    {
+      "id": "respiratory",
+      "name": "Respiratory",
+      "color": "#e7a4a9",
+      "defaultVisible": false
+    },
+    {
+      "id": "digestive",
+      "name": "Digestive",
+      "color": "#d9956a",
+      "defaultVisible": false
+    },
+    {
+      "id": "urinary",
+      "name": "Urinary",
+      "color": "#c9a227",
+      "defaultVisible": false
+    },
+    {
+      "id": "reproductive",
+      "name": "Reproductive",
+      "color": "#b07fb9",
+      "defaultVisible": false
+    },
+    {
+      "id": "endocrine",
+      "name": "Endocrine",
+      "color": "#5fa8a3",
+      "defaultVisible": false
+    },
+    {
+      "id": "integumentary",
+      "name": "Skin",
+      "color": "#e3b896",
+      "defaultVisible": false
+    },
+    {
+      "id": "sense-organs",
+      "name": "Sense organs",
+      "color": "#6b8fd6",
+      "defaultVisible": false
+    }
+  ]
+}

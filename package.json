@@ -1,0 +1,35 @@
+{
+  "name": "helix-body3d",
+  "private": true,
+  "type": "module",
+  "description": "Free, fast 3D anatomy for medical students.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@helix/web",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "assets:demo": "turbo run build --filter=@helix/content-schema && pnpm --filter @helix/asset-pipeline run demo",
+    "assets:bodyparts3d": "turbo run build --filter=@helix/content-schema && pnpm --filter @helix/asset-pipeline run bodyparts3d",
+    "perf:budget": "node tests/perf/check-budgets.mjs",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm perf:budget"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
