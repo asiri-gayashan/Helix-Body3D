@@ -26,7 +26,8 @@ As a student, I turn body systems on and off, so I study one system at a time.
 - [x] Skeletal shows by default; other systems load only when switched on.
 - [x] All 12 systems available with real anatomy (BodyParts3D, 1,659 structures).
 - [ ] Fill BodyParts3D gaps (heart wall, lungs, spinal cord, thyroid, lymph nodes): see `asset-pipeline/sources.md`.
-- [ ] Male / female switch.
+- [x] Male / female switch (`?body=female`; the female body is an incomplete HRA set, labelled in the app, with its own default systems and see-through skin).
+- [ ] Complete female body (skull, ribs, arm, hand and foot bones, stomach, most muscles are missing from the source).
 
 ### 3. Find and inspect a structure
 

@@ -1,0 +1,9 @@
+# SHA-256 of the Human Reference Atlas files the female model set is built from (HRA v2.5),
+# relative to asset-pipeline/raw/hra/. The importer reads only these files and stops if one differs.
+# 3d-vh-f-united.glb (374,505,632 bytes) also matches the MD5 in HRA's DVC pointer:
+# 5e4aca68ceea6aa9b21aa9c333c54fec (hubmapconsortium/hra-kg, united-female v1.10).
+95f0c3d2f918582608692ca1139e8bdb18c147a16470e9ee9af8b276bd77c422  united-female-v1.10/3d-vh-f-united.glb
+2a367d3ad8c1cf1b083c884aed7d99fb3b504d482e1e49570ecdb4f03c84d55f  united-female-v1.10/crosswalk.csv
+1c283dab41ef44446ee3e82a616618108431413189ea54f6b7a794e0836d07ab  united-female-v1.10/metadata.yaml
+54622d7ba5c8df15d8655c2af5ad6ebece45b74f61d894167e6fd9db9e66be06  asct-b-3d-models-crosswalk-v1.10/asct-b-3d-models-crosswalk.csv
+a478f4c1a9f91968291e714c609c91d5a3be553370dafab0c62d56573230bbe5  asct-b-3d-models-crosswalk-v1.10/metadata.yaml

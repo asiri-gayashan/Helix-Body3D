@@ -1,4 +1,4 @@
-import { systemById } from '../content';
+import { systems } from '../content';
 import { useAppStore } from '../store';
 
 export function SystemToggles() {
@@ -13,22 +13,24 @@ export function SystemToggles() {
         <p className="muted">Loading…</p>
       ) : (
         <ul className="toggle-list">
-          {available.map((id) => {
-            const system = systemById.get(id);
+          {systems.map((system) => {
+            const has = available.includes(system.id);
             return (
-              <li key={id}>
-                <label className="toggle">
+              <li key={system.id}>
+                <label className={has ? 'toggle' : 'toggle toggle-off'}>
                   <input
                     type="checkbox"
-                    checked={visible.includes(id)}
-                    onChange={() => toggleSystem(id)}
+                    checked={has && visible.includes(system.id)}
+                    disabled={!has}
+                    onChange={() => toggleSystem(system.id)}
                   />
                   <span
                     className="swatch"
-                    style={{ background: system?.color }}
+                    style={{ background: system.color }}
                     aria-hidden="true"
                   />
-                  {system?.name ?? id}
+                  {system.name}
+                  {!has && <span className="toggle-note"> (no parts in this model)</span>}
                 </label>
               </li>
             );

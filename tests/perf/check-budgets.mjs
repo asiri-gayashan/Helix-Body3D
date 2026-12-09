@@ -102,12 +102,17 @@ for (const file of contentFiles) {
 
 // 3D chunks, for every model set that has been built.
 const systems = JSON.parse(readFileSync(join(root, 'content/systems.json'), 'utf8')).systems;
-const defaultSystems = new Set(systems.filter((s) => s.defaultVisible).map((s) => s.id));
+const flagged = systems.filter((s) => s.defaultVisible).map((s) => s.id);
+// Some sets open with other systems (the female body also shows skin, heart and lungs).
+const setDefaults = JSON.parse(
+  readFileSync(join(root, 'apps/web/src/default-systems.json'), 'utf8'),
+);
 const modelsDir = join(root, budgets.models.dir);
 for (const set of readdirSync(modelsDir)) {
   const manifestPath = join(modelsDir, set, 'manifest.json');
   if (!existsSync(manifestPath)) continue;
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const defaultSystems = new Set(setDefaults[set] ?? flagged);
   const biggest = Math.max(...manifest.chunks.map((c) => c.bytes));
   const defaultLow = manifest.chunks
     .filter((c) => c.lod === 0 && defaultSystems.has(c.system))

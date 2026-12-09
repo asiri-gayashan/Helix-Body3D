@@ -1,0 +1,274 @@
+{
+  "$comment": "Human decisions for pnpm assets:hra-female (see asset-pipeline/README.md). Every entry is a default the anatomy expert must confirm; reports/hra-female.md lists them.",
+  "brain": {
+    "sides": "unconfirmed-mirrored",
+    "reason": "Brain sides unconfirmed (source mirrored): every Allen atlas brain region named left (_L) sits at -X, the body's right, and every right one at +X (244 of 244 sided nodes), while the rest of the HRA body has its left at +X. Either the brain mesh or its labels are mirrored. Until the anatomy expert and HRA confirm, sided brain regions are named without Left/Right. The import stops if a release fixes this, so the workaround is removed then."
+  },
+  "nodes": {
+    "VH_F_amnion": {
+      "exclude": true,
+      "reason": "Full-term placenta set: sits up to 12 cm in front of the non-pregnant abdominal skin (outside the body). Pregnancy anatomy; hidden until the Product Owner and anatomy expert decide (research open question 7)."
+    },
+    "VH_F_basal_plate": {
+      "exclude": true,
+      "reason": "Full-term placenta set: outside the non-pregnant body. See VH_F_amnion."
+    },
+    "VH_F_chorionic_plate": {
+      "exclude": true,
+      "reason": "Full-term placenta set: outside the non-pregnant body. See VH_F_amnion."
+    },
+    "VH_F_placenta_vessels": {
+      "exclude": true,
+      "reason": "Full-term placenta set: outside the non-pregnant body. See VH_F_amnion."
+    },
+    "VH_F_umbilical_cord": {
+      "exclude": true,
+      "reason": "Full-term placenta set: outside the non-pregnant body. See VH_F_amnion."
+    },
+    "VH_F_umbilical_artery_1": {
+      "exclude": true,
+      "reason": "Full-term placenta set: outside the non-pregnant body. See VH_F_amnion."
+    },
+    "VH_F_umbilical_artery_2": {
+      "exclude": true,
+      "reason": "Full-term placenta set: outside the non-pregnant body. See VH_F_amnion."
+    },
+    "VH_F_umbilical_vein": {
+      "exclude": true,
+      "reason": "Full-term placenta set: outside the non-pregnant body. See VH_F_amnion."
+    },
+    "VH_F_colic_impression_of_liver": {
+      "exclude": true,
+      "reason": "Lies on the liver capsule (VH_F_capsule_of_the_liver) and the diaphragmatic surface (0.02 mm) and would z-fight with them. See VH_F_capsule_of_the_liver decisions."
+    },
+    "VH_F_duodenal_impression_of_liver": {
+      "exclude": true,
+      "reason": "Lies on the liver capsule (VH_F_capsule_of_the_liver) and the diaphragmatic surface (0.02 mm) and would z-fight with them. See VH_F_capsule_of_the_liver decisions."
+    },
+    "VH_F_esophageal_impression_of_liver": {
+      "exclude": true,
+      "reason": "Lies on the liver capsule (VH_F_capsule_of_the_liver) and the diaphragmatic surface (0.02 mm) and would z-fight with them. See VH_F_capsule_of_the_liver decisions."
+    },
+    "VH_F_gastric_impression_of_liver": {
+      "exclude": true,
+      "reason": "Lies on the liver capsule (VH_F_capsule_of_the_liver) and the diaphragmatic surface (0.02 mm) and would z-fight with them. See VH_F_capsule_of_the_liver decisions."
+    },
+    "VH_F_porta_hepatis": {
+      "exclude": true,
+      "reason": "Lies on the liver capsule (VH_F_capsule_of_the_liver) and the diaphragmatic surface (0.02 mm) and would z-fight with them. See VH_F_capsule_of_the_liver decisions."
+    },
+    "VH_F_renal_impression_of_liver": {
+      "exclude": true,
+      "reason": "Lies on the liver capsule (VH_F_capsule_of_the_liver) and the diaphragmatic surface (0.02 mm) and would z-fight with them. See VH_F_capsule_of_the_liver decisions."
+    },
+    "VH_F_suprarenal_impression_of_liver": {
+      "exclude": true,
+      "reason": "Lies on the liver capsule (VH_F_capsule_of_the_liver) and the diaphragmatic surface (0.02 mm) and would z-fight with them. See VH_F_capsule_of_the_liver decisions."
+    },
+    "VH_F_diaphragmatic_surface_of_liver": {
+      "exclude": true,
+      "reason": "Lies on the liver capsule (95% of its vertices within 0.5 mm) and would z-fight with it. Default: the capsule (UBERON:0016479) is the liver body now that UBERON IDs are allowed (ADR 0008). Expert: the impressions lying on a \"diaphragmatic\" surface suggest an HRA labelling error."
+    },
+    "VH_F_left_anterolateral_segment": {
+      "exclude": true,
+      "reason": "Couinaud segment or lobe patch lying on the liver capsule (98-100% of its vertices within 0.5 mm): would z-fight with it. Default: show the capsule as the liver. Expert and Frontend: showing segments needs either the capsule hidden or a render offset; decide which view students need."
+    },
+    "VH_F_left_inferomedial_segment": {
+      "exclude": true,
+      "reason": "Couinaud segment or lobe patch lying on the liver capsule (98-100% of its vertices within 0.5 mm): would z-fight with it. Default: show the capsule as the liver. Expert and Frontend: showing segments needs either the capsule hidden or a render offset; decide which view students need."
+    },
+    "VH_F_left_superomedial_segment": {
+      "exclude": true,
+      "reason": "Couinaud segment or lobe patch lying on the liver capsule (98-100% of its vertices within 0.5 mm): would z-fight with it. Default: show the capsule as the liver. Expert and Frontend: showing segments needs either the capsule hidden or a render offset; decide which view students need."
+    },
+    "VH_F_left_superomedial_segment1": {
+      "exclude": true,
+      "reason": "Couinaud segment or lobe patch lying on the liver capsule (98-100% of its vertices within 0.5 mm): would z-fight with it. Default: show the capsule as the liver. Expert and Frontend: showing segments needs either the capsule hidden or a render offset; decide which view students need."
+    },
+    "VH_F_right_anteroinferior_segment": {
+      "exclude": true,
+      "reason": "Couinaud segment or lobe patch lying on the liver capsule (98-100% of its vertices within 0.5 mm): would z-fight with it. Default: show the capsule as the liver. Expert and Frontend: showing segments needs either the capsule hidden or a render offset; decide which view students need."
+    },
+    "VH_F_right_anterosuperior_segment": {
+      "exclude": true,
+      "reason": "Couinaud segment or lobe patch lying on the liver capsule (98-100% of its vertices within 0.5 mm): would z-fight with it. Default: show the capsule as the liver. Expert and Frontend: showing segments needs either the capsule hidden or a render offset; decide which view students need."
+    },
+    "VH_F_quadrate_lobe": {
+      "exclude": true,
+      "reason": "Couinaud segment or lobe patch lying on the liver capsule (98-100% of its vertices within 0.5 mm): would z-fight with it. Default: show the capsule as the liver. Expert and Frontend: showing segments needs either the capsule hidden or a render offset; decide which view students need."
+    },
+    "VH_F_hilum_lower_L": {
+      "exclude": true,
+      "reason": "Lies 100% inside VH_F_hilum_L, which has the same ID (left lung hilus): a copy of part of it."
+    },
+    "VH_F_hilum_lower_R": {
+      "exclude": true,
+      "reason": "Lies 100% inside VH_F_hilum_R, which has the same ID (right lung hilus): a copy of part of it."
+    },
+    "VH_F_ilium_spongy_bone_L": {
+      "exclude": true,
+      "reason": "Its surface coincides with VH_F_ilium_compact_bone_L (100% of vertices within 0.5 mm), so it can never be seen or tapped and would z-fight. Expert: confirm one mesh per ilium is enough."
+    },
+    "VH_F_ilium_spongy_bone_R": {
+      "exclude": true,
+      "reason": "Its surface coincides with VH_F_ilium_compact_bone_R; see VH_F_ilium_spongy_bone_L."
+    },
+    "VH_F_fungiform_papillae": {
+      "exclude": true,
+      "reason": "Lies on VH_F_dorsal_tongue (99% of vertices within 0.5 mm) and would z-fight with it. Expert: keep as a landmark (needs a render offset) or leave out?"
+    },
+    "Allen_anterior_intermediate_orbital_gyrus_L": {
+      "id": "hra-female-allen-anterior-intermediate-orbital-gyrus-l",
+      "en": "Anterior intermediate orbital gyrus",
+      "reason": "crosswalk.csv gives UBERON:0002644 \"intermediate orbital gyrus\" to both the anterior and the posterior part (and both halves): different parts, so each node gets its own set-scoped ID (ADR 0008). Name from the node; side left out (brain sides unconfirmed)."
+    },
+    "Allen_anterior_intermediate_orbital_gyrus_R": {
+      "id": "hra-female-allen-anterior-intermediate-orbital-gyrus-r",
+      "en": "Anterior intermediate orbital gyrus",
+      "reason": "crosswalk.csv gives UBERON:0002644 \"intermediate orbital gyrus\" to both the anterior and the posterior part (and both halves): different parts, so each node gets its own set-scoped ID (ADR 0008). Name from the node; side left out (brain sides unconfirmed)."
+    },
+    "Allen_posterior_intermediate_orbital_gyrus_L": {
+      "id": "hra-female-allen-posterior-intermediate-orbital-gyrus-l",
+      "en": "Posterior intermediate orbital gyrus",
+      "reason": "crosswalk.csv gives UBERON:0002644 \"intermediate orbital gyrus\" to both the anterior and the posterior part (and both halves): different parts, so each node gets its own set-scoped ID (ADR 0008). Name from the node; side left out (brain sides unconfirmed)."
+    },
+    "Allen_posterior_intermediate_orbital_gyrus_R": {
+      "id": "hra-female-allen-posterior-intermediate-orbital-gyrus-r",
+      "en": "Posterior intermediate orbital gyrus",
+      "reason": "crosswalk.csv gives UBERON:0002644 \"intermediate orbital gyrus\" to both the anterior and the posterior part (and both halves): different parts, so each node gets its own set-scoped ID (ADR 0008). Name from the node; side left out (brain sides unconfirmed)."
+    },
+    "VH_F_ilium_compact_bone_L": {
+      "id": "hra-female-ilium-compact-bone-l",
+      "en": "Left ilium",
+      "reason": "crosswalk.csv gives the tissue ID UBERON:0001439 \"compact bone tissue\" to both ilia: a tissue ID never names one part, so each ilium gets a set-scoped ID (ADR 0008). Name from the node (its spongy bone is excluded). Expert: name, and an FMA ID for the ilium."
+    },
+    "VH_F_ilium_compact_bone_R": {
+      "id": "hra-female-ilium-compact-bone-r",
+      "en": "Right ilium",
+      "reason": "crosswalk.csv gives the tissue ID UBERON:0001439 \"compact bone tissue\" to both ilia: a tissue ID never names one part, so each ilium gets a set-scoped ID (ADR 0008). Name from the node (its spongy bone is excluded). Expert: name, and an FMA ID for the ilium."
+    },
+    "VH_F_inferior_mesenteric_vein": {
+      "id": "hra-female-inferior-mesenteric-vein",
+      "en": "Inferior mesenteric vein",
+      "reason": "crosswalk.csv gives this vein UBERON:0001182 \"superior mesenteric artery\", the ID of VH_F_superior_mesenteric_artery: an HRA crosswalk error. Set-scoped ID and name from the node until the expert assigns an ID."
+    },
+    "VH_F_superior_rectal_vein": {
+      "id": "hra-female-superior-rectal-vein",
+      "en": "Superior rectal vein",
+      "reason": "crosswalk.csv gives this vein UBERON:0035040 \"superior rectal artery\", the ID of VH_F_superior_rectal_artery: an HRA crosswalk error. Set-scoped ID and name from the node until the expert assigns an ID."
+    },
+    "Allen_anterior_olfactory_nucleus_R": {
+      "id": "UBERON:0002266",
+      "en": "Anterior olfactory nucleus",
+      "reason": "Only the other half of this brain part has an ID in crosswalk.csv (UBERON:0002266 \"anterior olfactory nucleus\"); this half has none. Default: the same ID, so both halves are one structure like the other paired brain regions (expert question: should halves be separate?)."
+    },
+    "Allen_olfactory_bulb_R": {
+      "id": "UBERON:0002264",
+      "en": "Olfactory bulb",
+      "reason": "Only the other half of this brain part has an ID in crosswalk.csv (UBERON:0002264 \"olfactory bulb\"); this half has none. Default: the same ID, so both halves are one structure like the other paired brain regions (expert question: should halves be separate?)."
+    },
+    "Allen_piriform_region_R": {
+      "id": "UBERON:0004725",
+      "en": "Piriform cortex",
+      "reason": "Only the other half of this brain part has an ID in crosswalk.csv (UBERON:0004725 \"piriform cortex\"); this half has none. Default: the same ID, so both halves are one structure like the other paired brain regions (expert question: should halves be separate?)."
+    },
+    "Allen_cerebellar_vermis_R": {
+      "id": "UBERON:0004720",
+      "en": "Cerebellar vermis",
+      "reason": "The vermis is a midline part modelled as two halves; only the left half has an ID in crosswalk.csv (UBERON:0004720 \"cerebellar vermis\"). Same ID, so it is one structure without a side."
+    },
+    "VH_F_left_anterior_descending_artery": {
+      "id": "hra-female-left-anterior-descending-artery",
+      "en": "Left anterior descending artery",
+      "reason": "A coronary artery on the heart, but crosswalk.csv gives FMA:8636 \"Anterior descending branch of left pulmonary artery\": the FMA ID is probably wrong. Set-scoped ID and name from the node until the expert assigns the FMA ID."
+    },
+    "VH_F_pulmonary_vein_L_inf": {
+      "id": "hra-female-pulmonary-vein-l-inf",
+      "en": "Left inferior pulmonary vein",
+      "reason": "Crosswalk says FMA:49911 \"Right inferior pulmonary vein\"; mesh at x +0.033 m. crosswalk.csv gives this node the ID and label of the other side (the node name and the mesh position agree with each other: +X is the body's left). Set-scoped ID and name from the node until the expert assigns the FMA ID."
+    },
+    "VH_F_pulmonary_vein_R_inf": {
+      "id": "hra-female-pulmonary-vein-r-inf",
+      "en": "Right inferior pulmonary vein",
+      "reason": "Crosswalk says FMA:49913 \"Left inferior pulmonary vein\"; mesh at x -0.020 m. crosswalk.csv gives this node the ID and label of the other side (the node name and the mesh position agree with each other: +X is the body's left). Set-scoped ID and name from the node until the expert assigns the FMA ID."
+    },
+    "Allen_putamen_L": {
+      "id": "hra-female-allen-putamen-l",
+      "en": "Putamen",
+      "reason": "Brain sides unconfirmed (source mirrored): the sided UBERON ID (UBERON:0008884 left putamen) would assert a side the source does not support. Set-scoped ID, named without a side, until the expert confirms the brain sides."
+    },
+    "Allen_putamen_R": {
+      "id": "hra-female-allen-putamen-r",
+      "en": "Putamen",
+      "reason": "Brain sides unconfirmed (source mirrored): the sided UBERON ID (UBERON:0008885 right putamen) would assert a side the source does not support. Set-scoped ID, named without a side, until the expert confirms the brain sides."
+    },
+    "VH_F_right_ventricle": {
+      "acknowledge": ["side"],
+      "reason": "Named for the right side of the heart, which in this body lies left of the midline (+X): the name, node and crosswalk agree. Shipped as named; expert to confirm."
+    },
+    "VH_F_papillary_muscle_of_heart_med": {
+      "acknowledge": ["side"],
+      "reason": "Named for the right side of the heart, which in this body lies left of the midline (+X): the name, node and crosswalk agree. Shipped as named; expert to confirm."
+    },
+    "VH_F_papillary_muscle_of_heart_pos": {
+      "acknowledge": ["side"],
+      "reason": "Named for the right side of the heart, which in this body lies left of the midline (+X): the name, node and crosswalk agree. Shipped as named; expert to confirm."
+    },
+    "VH_F_right_coronary_artery": {
+      "acknowledge": ["side"],
+      "reason": "Named for the right side of the heart, which in this body lies left of the midline (+X): the name, node and crosswalk agree. Shipped as named; expert to confirm."
+    },
+    "VH_F_right_marginal_artery": {
+      "acknowledge": ["side"],
+      "reason": "Named for the right side of the heart, which in this body lies left of the midline (+X): the name, node and crosswalk agree. Shipped as named; expert to confirm."
+    },
+    "VH_F_left_hepatic_duct": {
+      "acknowledge": ["side"],
+      "reason": "Named for the left part of the liver, which reaches across the midline: the mesh sits just right of it (-X). Name, node and crosswalk agree. Shipped as named; expert to confirm."
+    },
+    "VH_F_left_branch_of_portal_vein": {
+      "acknowledge": ["side"],
+      "reason": "Named for the left part of the liver, which reaches across the midline: the mesh sits just right of it (-X). Name, node and crosswalk agree. Shipped as named; expert to confirm."
+    },
+    "VH_F_middle_hepatic_artery_branch_of_left_hepatic_artery": {
+      "acknowledge": ["side"],
+      "reason": "Named for the left part of the liver, which reaches across the midline: the mesh sits just right of it (-X). Name, node and crosswalk agree. Shipped as named; expert to confirm."
+    },
+    "VH_F_left_round_ligament_of_uterus": {
+      "acknowledge": ["side"],
+      "reason": "Node name and crosswalk say this side, but the mesh sits on the other side of the body (+X is the left): the two round ligaments may be swapped in HRA, or cross over the uterus in this donor. Not decided here: shipped as named, expert to confirm before release."
+    },
+    "VH_F_right_round_ligament_of_uterus": {
+      "acknowledge": ["side"],
+      "reason": "Node name and crosswalk say this side, but the mesh sits on the other side of the body (+X is the left): the two round ligaments may be swapped in HRA, or cross over the uterus in this donor. Not decided here: shipped as named, expert to confirm before release."
+    }
+  },
+  "structures": {
+    "UBERON:0004230": {
+      "region": "pelvis",
+      "reason": "Bladder neck sits at 0.47 H, just under the lower-limb height threshold measured on the BodyParts3D male; the rest of the bladder is pelvis."
+    },
+    "UBERON:0001092": {
+      "region": "back",
+      "reason": "First cervical vertebra (atlas; UBERON label \"vertebral bone 1\"): every other vertebra is in the back region, as in BodyParts3D (name rule atlas/axis). Expert: also a better English name."
+    },
+    "UBERON:0001093": {
+      "region": "back",
+      "reason": "Second cervical vertebra (axis; UBERON label \"vertebral bone 2\"); see UBERON:0001092."
+    }
+  },
+  "allowedOverlaps": [
+    {
+      "ids": ["VH_F_papillary_muscle_of_heart_med", "VH_F_right_ventricle"],
+      "reason": "The septal papillary muscle (82 triangles) lies inside the volume of the right ventricle wall mesh: papillary muscles grow from the wall. Expert to confirm."
+    },
+    {
+      "ids": ["VH_F_renal_column_R", "VH_F_renal_papilla_R_a"],
+      "reason": "Two of the 21 renal papilla pieces touch the right renal column surface (83-86% of vertices within 0.5 mm); inside the kidney, seen only when isolated. Expert to confirm."
+    },
+    {
+      "ids": ["VH_F_renal_column_R", "VH_F_renal_papilla_R_f"],
+      "reason": "See VH_F_renal_papilla_R_a."
+    }
+  ]
+}

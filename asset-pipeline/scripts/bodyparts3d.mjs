@@ -17,7 +17,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { buildAtlasIndex, checkModelBudgets } from './atlas.mjs';
+import { buildAtlasIndex, checkModelBudgets, formatAtlasIndex } from './atlas.mjs';
 import { buildChunks } from './build-chunks.mjs';
 import {
   SOURCE_CREDIT,
@@ -86,7 +86,13 @@ const manifest = await buildChunks({
 });
 await writeFile(
   atlasFile,
-  `${JSON.stringify(buildAtlasIndex(manifest, { aliases: imported.aliases, source: 'BodyParts3D 4.0' }), null, 2)}\n`,
+  formatAtlasIndex(
+    buildAtlasIndex(manifest, {
+      aliases: imported.aliases,
+      aliasNames: imported.aliasNames,
+      source: 'BodyParts3D 4.0',
+    }),
+  ),
 );
 
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;

@@ -10,6 +10,7 @@ Thumbs.db
 asset-pipeline/raw/
 asset-pipeline/out/
 apps/web/public/models/bodyparts3d/
+apps/web/public/models/hra-female/
 
 # Test output
 test-results/

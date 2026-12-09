@@ -40,6 +40,8 @@ export interface ViewerOptions {
   visibleSystems: readonly BodySystemId[];
   /** Hex colour per system, e.g. { skeletal: '#e8dcc4' }. */
   systemColors: Partial<Record<BodySystemId, string>>;
+  /** Opacity per system (default 1). A value below 1 draws the system see-through and picks it last. */
+  systemOpacity?: Partial<Record<BodySystemId, number>>;
   /** Which renderer to use. Default: `auto`. */
   renderer?: RendererPreference;
   onEvent?: (event: ViewerEvent) => void;

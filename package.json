@@ -17,8 +17,11 @@
     "format:check": "prettier --check .",
     "assets:demo": "turbo run build --filter=@helix/content-schema && pnpm --filter @helix/asset-pipeline run demo",
     "assets:bodyparts3d": "turbo run build --filter=@helix/content-schema && pnpm --filter @helix/asset-pipeline run bodyparts3d",
+    "assets:hra-female": "turbo run build --filter=@helix/content-schema && pnpm --filter @helix/asset-pipeline run hra-female",
     "perf:budget": "node tests/perf/check-budgets.mjs",
+    "perf:load": "node tests/perf/load-time.mjs",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "test:dev": "node tests/e2e/dev-smoke.mjs",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm perf:budget"
   },
   "devDependencies": {

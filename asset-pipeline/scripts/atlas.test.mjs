@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildAtlasIndex, checkModelBudgets } from './atlas.mjs';
+import { buildAtlasIndex, checkModelBudgets, formatAtlasIndex } from './atlas.mjs';
 
 const chunk = (id, lod, system, bytes, structures) => ({
   id: `${id}-lod${lod}`,
@@ -33,7 +33,15 @@ test('buildAtlasIndex summarises chunks without hashes, sorted, sizes in KB', ()
   });
   assert.deepEqual(Object.keys(index.structures), ['FMA:3', 'FMA:7', 'FMA:20']);
   assert.equal(index.structures['FMA:20'], 'skeletal-back');
-  assert.deepEqual(index.aliases, { 'FMA:9': 'FMA:3' });
+  assert.deepEqual(index.aliases, { 'FMA:9': { id: 'FMA:3', names: [] } });
+  const named = buildAtlasIndex(manifest, {
+    aliases: { 'FMA:9': 'FMA:3', 'FMA:8': { id: 'FMA:7', names: ['Given name'] } },
+    aliasNames: { 'FMA:9': 'Celiac trunk', 'FMA:8': 'Ignored' },
+  });
+  assert.deepEqual(named.aliases, {
+    'FMA:8': { id: 'FMA:7', names: ['Given name'] },
+    'FMA:9': { id: 'FMA:3', names: ['Celiac trunk'] },
+  });
   assert.ok(!JSON.stringify(index).includes('0123456789'), 'no hashes');
 });
 
@@ -51,4 +59,14 @@ test('checkModelBudgets checks every chunk and the default-visible low-detail to
     checkModelBudgets(manifest, budgets, allVisible).problems[1],
     /Default low-detail total is 1500 KB/,
   );
+});
+
+test('formatAtlasIndex lays out short string arrays on one line, as Prettier does', () => {
+  const text = formatAtlasIndex({
+    aliases: { 'FMA:9': { id: 'FMA:3', names: ['Celiac trunk'] } },
+    long: { names: ['x'.repeat(60), 'y'.repeat(60)] },
+  });
+  assert.match(text, /^ {6}"names": \["Celiac trunk"\]$/m);
+  assert.match(text, /"names": \[\n {6}"x{60}",\n/);
+  assert.ok(text.endsWith('}\n'));
 });

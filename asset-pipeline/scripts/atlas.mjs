@@ -7,10 +7,13 @@ const KB = 1024;
 /**
  * Summarises a manifest without hashes or dates, so the index only changes when the atlas
  * does: per chunk base ID (both detail levels) its system, region, structure count and sizes
- * rounded to KB; per structure ID its chunk; and the alias IDs that resolve to another
- * structure. Only objects (no arrays of strings), so Prettier leaves the JSON as written.
+ * rounded to KB; per structure ID its chunk; and per alias ID (a concept with no mesh of its
+ * own) the structure it resolves to and its English names, which the app's search uses:
+ * `{ "id": "FMA:50737", "names": ["Celiac trunk"] }`. `aliases` maps alias ID → target ID or
+ * → `{ id, names }`; `aliasNames` (alias ID → name) fills in names. Write it with
+ * formatAtlasIndex so the JSON is laid out as Prettier would.
  */
-export function buildAtlasIndex(manifest, { aliases = {}, source } = {}) {
+export function buildAtlasIndex(manifest, { aliases = {}, aliasNames = {}, source } = {}) {
   const chunks = {};
   const structures = {};
   const sorted = [...manifest.chunks].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -36,8 +39,33 @@ export function buildAtlasIndex(manifest, { aliases = {}, source } = {}) {
     ...(source ? { source } : {}),
     chunks,
     structures: byId(Object.entries(structures)),
-    aliases: byId(Object.entries(aliases)),
+    aliases: byId(
+      Object.entries(aliases).map(([alias, target]) => {
+        const entry = typeof target === 'string' ? { id: target, names: [] } : target;
+        const names = entry.names?.length ? entry.names : [aliasNames[alias]].filter(Boolean);
+        return [alias, { id: entry.id, names }];
+      }),
+    ),
   };
+}
+
+/**
+ * The atlas index as JSON text, laid out as Prettier writes it (2 spaces; short arrays of
+ * strings on one line), so `pnpm format:check` passes on the generated file.
+ */
+export function formatAtlasIndex(index, printWidth = 100) {
+  const text = JSON.stringify(index, null, 2).replace(
+    /^( *)("[^"\n]*": )\[\n((?: *"(?:[^"\\]|\\.)*",?\n)+) *\]/gm,
+    (all, indent, key, body) => {
+      const items = body
+        .trim()
+        .split(/,?\n\s*/)
+        .map((x) => x.replace(/,$/, ''));
+      const line = `${indent}${key}[${items.join(', ')}]`;
+      return line.length <= printWidth ? line : all;
+    },
+  );
+  return `${text}\n`;
 }
 
 /**

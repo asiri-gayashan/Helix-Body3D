@@ -11,6 +11,7 @@ Free, fast 3D anatomy for medical students.
 - Real anatomy from BodyParts3D: bones, muscles, vessels, brain and cranial nerves, organs.
 - Rotate, zoom, tap to select, search by name (Latin names where available), focus, isolate, fade others, hide, show all.
 - **View controls:** on-screen buttons and keyboard shortcuts to rotate, move, zoom and reset the view.
+- **Male / Female switch** (`?body=female`). The female body (Human Reference Atlas) is its own model set, clearly labelled incomplete: no skull, ribs, arm, hand or foot bones, stomach or most muscles. It opens with the see-through skin, skeleton, heart and vessels, and lungs. Build it with `pnpm assets:hra-female`.
 - Body system toggles, with systems loading only when turned on.
 - Status bar showing the renderer, preview time, time until usable (first chunk), time until the full low-detail view, and bytes downloaded.
 - Speed budgets checked automatically, plus unit and end-to-end tests.
@@ -89,8 +90,23 @@ git commit -m "Start Helix Body3D: monorepo, 3D viewer, agents, docs"
 | Unit tests             | `pnpm test`                                                   |
 | Production build       | `pnpm build`                                                  |
 | Speed budget check     | `pnpm perf:budget`                                            |
+| Load-time check        | `pnpm perf:load` (after `pnpm build`, see below)              |
+| Dev server smoke check | `pnpm test:dev`                                               |
 | End-to-end tests       | `pnpm exec playwright install chromium`, then `pnpm test:e2e` |
 | Rebuild demo 3D chunks | `pnpm assets:demo`                                            |
+
+### Load-time check
+
+`pnpm perf:load` loads the production build in Chrome on emulated normal 4G (9 Mbps, 60 ms,
+CPU 4× slower) and slow 4G (1.6 Mbps, 150 ms), 5 runs each, and prints the median and p75 of
+the preview, the first chunk and the full low-detail view. It fails when the normal-4G median
+full view is over 2 s (ADR 0007). Run it on an idle machine; it is not part of CI. Options:
+`--runs 9`, `--profile normal-4g`, `--waterfall`, `--json out.json`, `--url <deployed app>`,
+`--server vite`, `--dist <other build>`, `--compress-models`. Set `CHROME_PATH` to use an
+installed Chrome.
+
+Never measure loading speed with `pnpm dev`: it serves unbundled, uncompressed source, and
+React's StrictMode starts the 3D viewer twice in development, so the chunks download twice.
 
 ## Project structure
 

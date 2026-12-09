@@ -671,3 +671,94 @@ input {
   color: var(--color-on-accent);
   cursor: pointer;
 }
+
+/* Male / Female switch */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.body-switch {
+  display: flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.body-option {
+  position: relative;
+  display: inline-flex;
+}
+
+.body-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.body-option span {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--control-size) - 8px);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+}
+
+.body-option input:checked + span {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.body-option:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+.toggle-off {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.toggle-note {
+  font-size: var(--text-sm);
+}
+
+/* Incomplete-model notice (female body) */
+.stage-notice-incomplete {
+  pointer-events: auto;
+  text-align: left;
+}
+
+.stage-notice-incomplete p {
+  margin: 0;
+}
+
+.stage-notice-incomplete ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
+  columns: 2;
+  column-gap: var(--space-4);
+  max-height: 7.5rem;
+  overflow-y: auto;
+}
+
+.notice-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

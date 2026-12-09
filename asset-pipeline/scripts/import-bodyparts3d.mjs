@@ -28,7 +28,7 @@ import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Document } from '@gltf-transform/core';
-import { BodySystemIdSchema, RegionIdSchema } from '@helix/content-schema';
+import { BodySystemIdSchema, RegionIdSchema, StructureIdSchema } from '@helix/content-schema';
 import { unzipSync } from 'fflate';
 import { assertInside, createIO } from './build-chunks.mjs';
 
@@ -107,6 +107,13 @@ export const toStructureId = (fma) => `FMA:${fma.replace(/^FMA/, '')}`;
 const toConcept = (id) => id.replace(/^FMA:/, 'FMA');
 
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+/** FMA IDs by number (BodyParts3D's own order), then other IDs (ADR 0008) by text. */
+const byStructureOrder = (a, b) => {
+  const fa = a.startsWith('FMA:');
+  const fb = b.startsWith('FMA:');
+  if (fa && fb) return Number(a.slice(4)) - Number(b.slice(4));
+  return fa ? -1 : fb ? 1 : byText(a, b);
+};
 /** Sorts FJ1234, FJ1234M, FJ12345 by number, then suffix, so output never depends on order. */
 const byElement = (a, b) => {
   const na = Number(/\d+/.exec(a)?.[0] ?? 0);
@@ -1475,6 +1482,7 @@ export async function importBodyParts3D({
   reportFile = null,
   lastImportFile = null,
   zipLimits = ZIP_LIMITS,
+  extras = null,
   log = console.log,
 }) {
   assertInside(glbDir, outRoot);
@@ -1621,6 +1629,11 @@ export async function importBodyParts3D({
   const concepts = new Set(byConcept.keys());
   const problems = [];
   const aliases = {};
+  const aliasNames = {};
+  const casedName = (concept) => {
+    const display = displayNames.get(concept) ?? concept;
+    return display.charAt(0).toUpperCase() + display.slice(1);
+  };
   for (const [id, o] of overrides.structures) {
     const onlyDrop = !removesStructure(o) && !o.en && !o.system && !o.region;
     if (!onlyDrop && !concepts.has(toConcept(id))) {
@@ -1634,6 +1647,7 @@ export async function importBodyParts3D({
         problems.push(`${id}: aliasOf ${o.aliasOf} must be a structure that stays`);
       }
       aliases[id] = o.aliasOf;
+      aliasNames[id] = o.en ?? casedName(toConcept(id));
     }
   }
   for (const { ids } of overrides.allowedOverlaps) {
@@ -1770,17 +1784,41 @@ export async function importBodyParts3D({
       : [region, rule];
   }
 
+  // 6b. Extra structures from another source, placed in this body by the caller (the fitted
+  //     Human Reference Atlas male organs, hra-male-organs.mjs). They get regions by the same
+  //     rules and their own group files, so BodyParts3D's own files do not change.
+  const added = extras ? await extras({ structures, height, log }) : [];
+  const knownIds = new Set([...structures.map((s) => s.id), ...Object.keys(aliases)]);
+  const extraProblems = [];
+  for (const x of added) {
+    if (!StructureIdSchema.safeParse(x.id).success)
+      extraProblems.push(`${x.id}: not a structure ID`);
+    if (knownIds.has(x.id)) extraProblems.push(`${x.id}: already a BodyParts3D structure or alias`);
+    if (!BodySystemIdSchema.safeParse(x.system).success) {
+      extraProblems.push(`${x.id}: unknown system ${x.system}`);
+    }
+    knownIds.add(x.id);
+    x.bounds = boundsOf(x.positions);
+    const { region, rule } = explainRegion(x.bounds, height, x.system, x.name, []);
+    [x.region, x.regionRule] = [region, rule];
+    x.extra = true;
+  }
+  if (extraProblems.length > 0) {
+    throw new Error(`Extra structures:\n  - ${extraProblems.join('\n  - ')}`);
+  }
+  const everything = [...structures, ...added];
+
   // 7. Content: merge with reviewed work; the merged system and region decide the chunk.
-  const generated = structures
+  const generated = everything
     .map((s) => ({
       id: s.id,
       names: { en: s.name },
       system: s.system,
       region: s.region,
-      sources: [SOURCE],
+      sources: s.sources ?? [SOURCE],
       review: { status: 'draft' },
     }))
-    .sort((a, b) => Number(a.id.slice(4)) - Number(b.id.slice(4)));
+    .sort((a, b) => byStructureOrder(a.id, b.id));
   const readJsonIfPresent = async (file) => {
     if (!file) return null;
     try {
@@ -1830,7 +1868,7 @@ export async function importBodyParts3D({
     );
   }
   const finalById = new Map(merged.content.structures.map((e) => [e.id, e]));
-  for (const s of structures) {
+  for (const s of everything) {
     const e = finalById.get(s.id);
     if (e.system !== s.system) s.systemRule = `kept from the content file (importer: ${s.system})`;
     if (e.region !== s.region) s.regionRule = `kept from the content file (importer: ${s.region})`;
@@ -1848,17 +1886,39 @@ export async function importBodyParts3D({
   }
   const io = await createIO();
   const summary = [];
+  const partsOf = new Map();
+  const writeGroup = async (file, part) => {
+    await io.write(join(glbDir, file), writeGroupDocument(part));
+    summary.push({
+      file,
+      structures: part.length,
+      triangles: part.reduce((sum, s) => sum + s.indices.length / 3, 0),
+    });
+  };
   for (const [key, members] of [...groups].sort(([a], [b]) => byText(a, b))) {
     members.sort((a, b) => b.bounds.center[1] - a.bounds.center[1] || byText(a.id, b.id));
     const parts = splitByTriangles(members);
+    partsOf.set(key, parts.length);
     for (const [index, part] of parts.entries()) {
-      const file = parts.length === 1 ? `${key}.glb` : `${key}__${index + 1}.glb`;
-      await io.write(join(glbDir, file), writeGroupDocument(part));
-      summary.push({
-        file,
-        structures: part.length,
-        triangles: part.reduce((sum, s) => sum + s.indices.length / 3, 0),
-      });
+      await writeGroup(parts.length === 1 ? `${key}.glb` : `${key}__${index + 1}.glb`, part);
+    }
+  }
+  // Extras: their own files after BodyParts3D's parts of the same group (key__<n+1>.glb).
+  const extraGroups = new Map();
+  for (const s of added) {
+    const key = `${s.system}__${s.region}`;
+    extraGroups.set(key, [...(extraGroups.get(key) ?? []), s]);
+  }
+  for (const [key, members] of [...extraGroups].sort(([a], [b]) => byText(a, b))) {
+    members.sort((a, b) => b.bounds.center[1] - a.bounds.center[1] || byText(a.id, b.id));
+    const before = partsOf.get(key) ?? 0;
+    const parts = splitByTriangles(members);
+    for (const [index, part] of parts.entries()) {
+      const n = before + index + 1;
+      await writeGroup(
+        before === 0 && parts.length === 1 ? `${key}.glb` : `${key}__${n}.glb`,
+        part,
+      );
     }
   }
 
@@ -1874,17 +1934,17 @@ export async function importBodyParts3D({
     await writeFile(lastImportFile, `${JSON.stringify(record, null, 2)}\n`);
   }
 
-  const sortedStructures = [...structures].sort(
-    (a, b) => Number(a.id.slice(4)) - Number(b.id.slice(4)),
-  );
+  const sortedStructures = [...everything].sort((a, b) => byStructureOrder(a.id, b.id));
   const result = {
     structures: structures.length,
     groups: summary,
     height,
     aliases,
+    aliasNames,
     contentChanges: merged.changes,
-    systemRules: new Map(structures.map((s) => [s.id, s.systemRule])),
-    regionRules: new Map(structures.map((s) => [s.id, s.regionRule])),
+    extras: added.map((x) => ({ id: x.id, name: x.name, system: x.system, region: x.region })),
+    systemRules: new Map(everything.map((s) => [s.id, s.systemRule])),
+    regionRules: new Map(everything.map((s) => [s.id, s.regionRule])),
     removedWhy,
     decidedBy: formatDecidedBy(sortedStructures),
     report: {

@@ -1,13 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { createViewer, type RendererPreference, type Viewer } from '@helix/engine';
-import { systemColors } from '../content';
-import { fallbackManifestUrl, preferredManifestUrl, useAppStore } from '../store';
-
-/** `?renderer=webgl` or `?renderer=webgpu` in the URL forces a renderer; default is auto. */
-function rendererFromUrl(): RendererPreference {
-  const value = new URLSearchParams(window.location.search).get('renderer');
-  return value === 'webgl' || value === 'webgpu' ? value : 'auto';
-}
+import { createViewer, type Viewer } from '@helix/engine';
+import { SYSTEM_OPACITY, systemColors } from '../content';
+import { rendererFromUrl } from '../renderer-choice';
+import { fallbackManifestUrlFor, manifestUrlFor, useAppStore } from '../store';
 
 /**
  * Tests read the camera through `window.__helixViewer`. It exists only in dev builds or when
@@ -28,15 +23,19 @@ export function ViewerCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const store = useAppStore.getState();
+    const set = store.requestedSet;
+    const fallbackManifestUrl = fallbackManifestUrlFor(set);
+    const opacity = SYSTEM_OPACITY[set];
     let disposed = false;
     let viewer: Viewer | null = null;
 
     createViewer({
       canvas,
-      manifestUrl: preferredManifestUrl,
+      manifestUrl: manifestUrlFor(set),
       ...(fallbackManifestUrl ? { fallbackManifestUrl } : {}),
       visibleSystems: store.visibleSystems,
       systemColors,
+      ...(opacity ? { systemOpacity: opacity } : {}),
       renderer: rendererFromUrl(),
       onEvent: (event) => useAppStore.getState().handleViewerEvent(event),
     })

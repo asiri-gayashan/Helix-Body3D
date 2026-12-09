@@ -1,6 +1,6 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import type { Structure } from '@helix/content-schema';
-import { systemById } from '../content';
+import { loadAliases, systemById, type AliasValue } from '../content';
 import { useAppStore } from '../store';
 
 const MAX_RESULTS = 10;
@@ -21,6 +21,29 @@ function search(structures: readonly Structure[], query: string): Structure[] {
   return [...starts, ...contains].slice(0, MAX_RESULTS);
 }
 
+/**
+ * Structures reached through an alias: a merged structure's old ID (typed as `FMA:14812`), or an
+ * old name when the pipeline supplies one. Matches are added after the direct ones.
+ */
+function searchAliases(
+  aliases: Record<string, AliasValue>,
+  byId: ReadonlyMap<string, Structure>,
+  query: string,
+): Structure[] {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const found: Structure[] = [];
+  for (const [aliasId, value] of Object.entries(aliases)) {
+    const target = typeof value === 'string' ? value : value.id;
+    const names = typeof value === 'string' ? [] : (value.names ?? []);
+    const hit =
+      aliasId.toLowerCase().startsWith(q) || names.some((n) => n.toLowerCase().includes(q));
+    const structure = hit ? byId.get(target) : undefined;
+    if (structure) found.push(structure);
+  }
+  return found;
+}
+
 export function SearchBox() {
   const [query, setQuery] = useState('');
   const listId = useId();
@@ -28,15 +51,33 @@ export function SearchBox() {
   const structures = useAppStore((s) => s.structures);
   const available = useAppStore((s) => s.availableSystems);
   const showSystem = useAppStore((s) => s.showSystem);
+  const structureById = useAppStore((s) => s.structureById);
+  const modelSet = useAppStore((s) => s.modelSet);
+  const [aliases, setAliases] = useState<Record<string, AliasValue>>({});
 
-  const results = useMemo(
-    () =>
-      search(
-        structures.filter((s) => available.includes(s.system)),
-        query,
-      ),
-    [structures, available, query],
-  );
+  // The alias list is a separate download, fetched the first time someone types in the box.
+  const searching = query.trim().length >= 2;
+  useEffect(() => {
+    if (!searching || !modelSet) return;
+    let current = true;
+    loadAliases(modelSet)
+      .then((loaded) => current && setAliases(loaded))
+      .catch(() => undefined); // aliases are a bonus: direct name search still works
+    return () => {
+      current = false;
+    };
+  }, [searching, modelSet]);
+
+  const results = useMemo(() => {
+    const direct = search(
+      structures.filter((s) => available.includes(s.system)),
+      query,
+    );
+    const via = searchAliases(aliases, structureById, query).filter(
+      (s) => available.includes(s.system) && !direct.includes(s),
+    );
+    return [...direct, ...via].slice(0, MAX_RESULTS);
+  }, [structures, available, query, aliases, structureById]);
 
   const choose = (structure: Structure) => {
     showSystem(structure.system);

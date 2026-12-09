@@ -17,14 +17,17 @@ import { Logger, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, simplify, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
-import { AssetManifestSchema, MAX_CHUNK_BYTES, checkLodPairs } from '@helix/content-schema';
+import {
+  AssetManifestSchema,
+  MAX_CHUNK_BYTES,
+  StructureIdSchema,
+  checkLodPairs,
+} from '@helix/content-schema';
 
 /** Share of triangles kept in the low-detail chunk. */
 export const LOW_DETAIL_RATIO = 0.2;
 /** Maximum allowed shape error for simplification, as a fraction of mesh size. */
 export const LOW_DETAIL_ERROR = 0.01;
-
-const STRUCTURE_ID = /^(FMA:\d+|demo-[a-z0-9-]+)$/;
 
 /** Built model sets live here; buildChunks only deletes folders inside it. */
 export const MODELS_ROOT = fileURLToPath(new URL('../../apps/web/public/models/', import.meta.url));
@@ -66,7 +69,8 @@ function tagStructures(document, fileName) {
   for (const node of document.getRoot().listNodes()) {
     if (!node.getMesh()) continue;
     const id = node.getExtras()?.structureId ?? node.getName();
-    if (!STRUCTURE_ID.test(id)) {
+    // One rule for every model set: the content schema's structure IDs (ADR 0008).
+    if (!StructureIdSchema.safeParse(id).success) {
       throw new Error(`${fileName}: mesh node "${node.getName()}" is not a structure ID`);
     }
     node.setExtras({ ...node.getExtras(), structureId: id });

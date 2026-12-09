@@ -2,12 +2,12 @@
 
 Record every dataset before using it: name, version, download date, URL, licence, and what we use it for.
 
-| Source                                                                             | Version / date downloaded | Licence                                      | Used for                                          | Status            |
-| ---------------------------------------------------------------------------------- | ------------------------- | -------------------------------------------- | ------------------------------------------------- | ----------------- |
-| BodyParts3D (DBCLS)                                                                | Release 4.0 / 8 Dec 2026  | CC BY 4.0 (licence page updated 27 Feb 2025) | Male body (1,642 structures), structure IDs (FMA) | In use            |
-| Human Reference Atlas 3D Reference Objects, "Body, Female" and organ sets (HuBMAP) | HRA v2.5 / 2026-12-08     | CC BY 4.0 (confirmed)                        | Female body; male gap organs                      | Sample downloaded |
-| Z-Anatomy                                                                          | to fill in                | CC BY-SA 4.0                                 | Only if needed; share-alike applies               | Not planned yet   |
-| Helix demo shapes (`scripts/make-demo-assets.mjs`)                                 | generated                 | Our own                                      | Placeholders for building and testing             | In use            |
+| Source                                                                                              | Version / date downloaded | Licence                                                         | Used for                                                                               | Status          |
+| --------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------- |
+| BodyParts3D (DBCLS)                                                                                 | Release 4.0 / 8 Dec 2026  | CC BY 4.0 (licence page updated 27 Feb 2025)                    | Male body (1,642 structures), structure IDs (FMA)                                      | In use          |
+| Human Reference Atlas 3D Reference Objects, united female v1.10 and ASCT+B crosswalk v1.10 (HuBMAP) | HRA v2.5 / 2026-12-08     | CC BY 4.0 (confirmed; checked in metadata.yaml on every import) | Female body, own model set `hra-female` (291 structures with FMA IDs; incomplete body) | In use          |
+| Z-Anatomy                                                                                           | to fill in                | CC BY-SA 4.0                                                    | Only if needed; share-alike applies                                                    | Not planned yet |
+| Helix demo shapes (`scripts/make-demo-assets.mjs`)                                                  | generated                 | Our own                                                         | Placeholders for building and testing                                                  | In use          |
 
 ### BodyParts3D files
 
@@ -30,6 +30,25 @@ removed or aliased; 6 meshes lying inside another removed, which removes 3 more 
 **Credit (DBCLS's requested wording):** "BodyParts3D, © The Database Center for Life Science
 licensed under CC Attribution 4.0 International", followed by "(modified)" in the app.
 
+### Human Reference Atlas files
+
+From `hubmapconsortium/hra-kg` (commit `3489e89`) and the HRA CDN, downloaded 8 Dec 2026 into
+`raw/hra/` (see `docs/research/human-reference-atlas.md`, section 5):
+`united-female-v1.10/3d-vh-f-united.glb` (374,505,632 bytes; MD5 matches the HRA DVC pointer),
+`united-female-v1.10/crosswalk.csv`, `united-female-v1.10/metadata.yaml` and
+`asct-b-3d-models-crosswalk-v1.10/asct-b-3d-models-crosswalk.csv` and its `metadata.yaml`. Their SHA-256 sums are in
+`hra-female.sha256`; the importer reads only these files and stops if one differs. The male gap
+organs in `raw/hra/` (heart, spinal cord, thymus) are research samples and are not used.
+
+Counts after import (ADR 0008 IDs): 956 mesh nodes; 928 ship as 771 structures (287 FMA, 269
+UBERON, 215 `hra-female-` IDs), 11 body systems (all but endocrine), 28 groups, 56 chunks. 28
+nodes are excluded by `hra-female-overrides.json` (placenta set, liver surface patches lying on
+the capsule, copies, spongy bone, fungiform papillae); it also records the mirrored Allen
+brain, 17 ID decisions and 10 acknowledged side conflicts. Details: `reports/hra-female.md`.
+
+**Credit:** see `licences/CREDITS.md`. HuBMAP asks for the dataset DOI and the HRA paper to be
+cited.
+
 ## Known gaps
 
 In BodyParts3D 4.0 (male), found while importing:
@@ -47,11 +66,15 @@ A complete heart, lungs and spinal cord can come from the Human Reference Atlas 
 fitting to the BodyParts3D body and expert sign-off); thyroid, lymph nodes and nerves need
 another source or an artist.
 
-For the female body (artist work if the Human Reference Atlas lacks them):
+For the female body (HRA united female v1.10; checked against every node name in the GLB):
 
-- Vulva
-- Female urethra
-- Ovarian vessels
+- Not in the GLB at all (artist work or another source): vulva, female urethra, ovarian
+  vessels, skull, ribs, clavicle, scapula, arm, hand and foot bones, stomach, oesophagus,
+  pharynx, thyroid and adrenal glands, limb vessels, spinal and limb nerves, and all muscles
+  except the extraocular muscles and rectus femoris.
+- In the GLB and imported with UBERON or set-scoped IDs (ADR 0008): skin, brain, heart chambers
+  and valves, kidneys, ureters, bladder, liver, colon, mouth, trachea, vertebrae, hip bones,
+  sacrum, sternum, spinal cord, thymus, lymph node.
 
 ## Not allowed
 

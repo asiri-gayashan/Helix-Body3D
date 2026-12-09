@@ -1,3 +1,5 @@
+// Must stay the first import: it starts the 3D downloads before anything else runs.
+import './start-downloads';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';

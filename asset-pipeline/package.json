@@ -8,7 +8,8 @@
     "build-chunks": "node scripts/build-chunks.mjs",
     "demo": "node scripts/make-demo-assets.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "bodyparts3d": "node --max-old-space-size=8192 scripts/bodyparts3d.mjs"
+    "bodyparts3d": "node --max-old-space-size=8192 scripts/bodyparts3d.mjs",
+    "hra-female": "node --max-old-space-size=8192 scripts/hra-female.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.5.1",

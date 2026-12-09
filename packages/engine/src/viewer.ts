@@ -14,6 +14,7 @@ import {
   type CameraView,
 } from './camera-moves.js';
 import { planLoadOrder } from './load-plan.js';
+import { takePrefetched } from './prefetch.js';
 import { createRenderer } from './renderer.js';
 import type { Viewer, ViewerOptions } from './types.js';
 
@@ -24,15 +25,19 @@ interface StructureEntry {
   mesh: THREE.Mesh;
 }
 
-/** How many low-detail chunks download at the same time. */
-const LOW_DETAIL_CONCURRENCY = 2;
+/**
+ * How many low-detail chunks download at the same time. High enough that the whole default view
+ * downloads at once: in batches of 2 the connection sat idle for a round trip and a decode
+ * between batches, which cost about 0.5 s on normal 4G (ADR 0007).
+ */
+const LOW_DETAIL_CONCURRENCY = 8;
 const SELECT_COLOR = '#2f6fed';
 const FADED_OPACITY = 0.12;
 /** A pointer that moves further than this between down and up is a drag, not a tap. */
 const TAP_TOLERANCE_PX = 6;
 /** The view the app starts in, and the one "reset view" returns to. */
 /** Slightly further back and lower than the body centre, so the feet clear the controls on phones. */
-const START_VIEW: CameraView = { position: [0, 0.95, 3.7], target: [0, 0.9, 0] };
+const START_VIEW: CameraView = { position: [0, 0.85, 4.1], target: [0, 0.8, 0] };
 /** Length of a button or key move: short enough to feel instant, long enough to follow. */
 const MOVE_MS = 180;
 
@@ -49,9 +54,11 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
   const abort = new AbortController();
 
   // --- Renderer: WebGPU where supported, otherwise WebGL 2 (ADR 0002) ---
-  const { renderer, backend } = await createRenderer(canvas, options.renderer ?? 'auto');
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  emit({ type: 'backend', backend });
+  // Started first but awaited last: the manifest and the low-detail chunks download and decode
+  // while the renderer's code downloads (ADR 0007), instead of one after the other.
+  const rendererReady = createRenderer(canvas, options.renderer ?? 'auto');
+  // Errors are handled where it is awaited; avoid an unhandled-rejection warning before that.
+  rendererReady.catch(() => undefined);
 
   // --- Scene ---
   const scene = new THREE.Scene();
@@ -70,6 +77,9 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
   controls.maxDistance = 8;
 
   // --- Shared materials keep draw-call and memory cost low ---
+  /** A system shown see-through (the skin), so what is inside stays visible. */
+  const opacityOf = (system: BodySystemId): number => options.systemOpacity?.[system] ?? 1;
+  const translucent = (system: BodySystemId): boolean => opacityOf(system) < 1;
   const systemMaterials = new Map<BodySystemId, THREE.MeshStandardMaterial>();
   const materialFor = (system: BodySystemId): THREE.MeshStandardMaterial => {
     let material = systemMaterials.get(system);
@@ -78,6 +88,9 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
         color: options.systemColors[system] ?? '#cfcfcf',
         roughness: 0.7,
         metalness: 0,
+        ...(translucent(system)
+          ? { transparent: true, opacity: opacityOf(system), depthWrite: false }
+          : {}),
       });
       systemMaterials.set(system, material);
     }
@@ -196,7 +209,7 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
     if (id === selected) mesh.material = selectedMaterial;
     else if (fadeFocus !== null && fadeFocus !== id) mesh.material = fadedMaterial;
     else mesh.material = materialFor(entry.system);
-    mesh.renderOrder = mesh.material === fadedMaterial ? 1 : 0;
+    mesh.renderOrder = mesh.material === fadedMaterial || translucent(entry.system) ? 1 : 0;
   }
 
   function applyAll(): void {
@@ -243,11 +256,14 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
   async function loadChunk(chunk: Chunk): Promise<void> {
     const started = performance.now();
     const url = new URL(chunk.url, manifestUrl);
-    const response = await fetch(url, { signal: abort.signal });
+    const response = await (takePrefetched(url.href) ?? fetch(url, { signal: abort.signal }));
     if (!response.ok) throw new Error(`Could not load ${chunk.url} (HTTP ${response.status})`);
     const buffer = await response.arrayBuffer();
+    const decodeStart = performance.now();
     const gltf = await loader.parseAsync(buffer, new URL('.', url).href);
     if (abort.signal.aborted) return;
+    // Shows decode time next to the download in DevTools and in tests/perf/load-time.mjs.
+    performance.measure(`decode ${chunk.id}`, { start: decodeStart });
 
     const meshes: THREE.Mesh[] = [];
     gltf.scene.updateMatrixWorld(true);
@@ -319,28 +335,43 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
       : [];
 
   let pumping = false;
+  /**
+   * Loads what the plan asks for. Low-detail chunks run as a pool: a free slot is refilled from
+   * a fresh plan, so a system turned on mid-load starts without waiting for the others.
+   * Detailed chunks load one at a time, only when nothing low-detail is pending.
+   */
   async function pump(): Promise<void> {
     if (pumping || !manifest) return;
     pumping = true;
+    const inFlight = new Set<Promise<void>>();
     try {
       for (;;) {
         if (abort.signal.aborted) return;
         const plan = nextPlan();
+        const lowDetail = plan.filter((c) => c.lod === 0);
+        if (lowDetail.length > 0 && inFlight.size < LOW_DETAIL_CONCURRENCY) {
+          // Step 2: low-detail chunks, all at once (up to the pool size), as fast as possible.
+          for (const c of lowDetail.slice(0, LOW_DETAIL_CONCURRENCY - inFlight.size)) {
+            requested.add(c.id);
+            const job: Promise<void> = loadChunk(c)
+              .catch((e) => reportFailure(c, e))
+              .finally(() => inFlight.delete(job));
+            inFlight.add(job);
+          }
+          continue;
+        }
+        if (inFlight.size > 0) {
+          await Promise.race(inFlight);
+          continue;
+        }
         const first = plan[0];
         if (!first) break;
-        if (first.lod === 0) {
-          // Step 2: low-detail chunks, a few at a time, as fast as possible.
-          const batch = plan.filter((c) => c.lod === 0).slice(0, LOW_DETAIL_CONCURRENCY);
-          for (const c of batch) requested.add(c.id);
-          await Promise.all(batch.map((c) => loadChunk(c).catch((e) => reportFailure(c, e))));
-        } else {
-          // Step 3: detailed chunks one at a time, only when the browser is idle.
-          await whenIdle();
-          const fresh = nextPlan()[0];
-          if (!fresh || fresh.lod === 0) continue;
-          requested.add(fresh.id);
-          await loadChunk(fresh).catch((e) => reportFailure(fresh, e));
-        }
+        // Step 3: detailed chunks one at a time, only when the browser is idle.
+        await whenIdle();
+        const fresh = nextPlan()[0];
+        if (!fresh || fresh.lod === 0) continue;
+        requested.add(fresh.id);
+        await loadChunk(fresh).catch((e) => reportFailure(fresh, e));
       }
       emit({ type: 'idle' });
     } finally {
@@ -361,7 +392,7 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
    * not by the status or content type.
    */
   async function tryManifest(url: URL): Promise<ManifestAttempt> {
-    const response = await fetch(url, { signal: abort.signal });
+    const response = await (takePrefetched(url.href) ?? fetch(url, { signal: abort.signal }));
     if (!response.ok) {
       void response.body?.cancel();
       return {
@@ -413,6 +444,32 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
       });
     });
 
+  /** Frees what exists without a renderer: downloads, controls, decoded meshes, materials. */
+  function releaseSceneResources(): void {
+    abort.abort();
+    controls.dispose();
+    for (const entry of structures.values()) {
+      entry.mesh.removeFromParent();
+      entry.mesh.geometry.dispose();
+    }
+    structures.clear();
+    for (const material of systemMaterials.values()) material.dispose();
+    selectedMaterial.dispose();
+    fadedMaterial.dispose();
+  }
+
+  let created: Awaited<typeof rendererReady>;
+  try {
+    created = await rendererReady;
+  } catch (error) {
+    // Chunks may already be decoded (they load while the renderer starts): free them.
+    releaseSceneResources();
+    throw error;
+  }
+  const { renderer, backend } = created;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  emit({ type: 'backend', backend });
+
   // --- Tap to select ---
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -431,16 +488,20 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
     );
     raycaster.setFromCamera(pointer, camera);
     const candidates: THREE.Mesh[] = [];
+    const seeThrough: THREE.Mesh[] = [];
     for (const entry of structures.values()) {
       if (
         entry.mesh.visible &&
         entry.mesh.material !== fadedMaterial &&
         isSystemVisible(entry.system)
       ) {
-        candidates.push(entry.mesh);
+        (translucent(entry.system) ? seeThrough : candidates).push(entry.mesh);
       }
     }
-    const hit = raycaster.intersectObjects(candidates, false)[0];
+    // A see-through skin must not hide what is inside it: it is picked only when nothing else is hit.
+    const hit =
+      raycaster.intersectObjects(candidates, false)[0] ??
+      raycaster.intersectObjects(seeThrough, false)[0];
     setSelected(hit ? (hit.object.userData['structureId'] as string) : null);
   };
   canvas.addEventListener('pointerdown', onPointerDown);
@@ -541,16 +602,11 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
       return currentView();
     },
     dispose() {
-      abort.abort();
       renderer.setAnimationLoop(null);
       resizeObserver.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
-      controls.dispose();
-      for (const entry of structures.values()) entry.mesh.geometry.dispose();
-      for (const material of systemMaterials.values()) material.dispose();
-      selectedMaterial.dispose();
-      fadedMaterial.dispose();
+      releaseSceneResources();
       renderer.dispose();
     },
   };

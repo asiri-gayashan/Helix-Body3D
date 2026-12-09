@@ -2,20 +2,21 @@
 
 Helix Body3D is a free 3D anatomy app for medical students. It starts as a web app and later adds an offline app, a PC app (Tauri), tablet and iPad versions, and AR.
 
-**Loading speed is the top priority.** Target: a preview image within 0.5 s, and a low-detail 3D model the student can rotate and tap within 2 s, on a mid-range Android phone over 4G.
+**Loading speed is the top priority.** Target: a preview image within 0.5 s, and the whole low-detail default view on screen within 2 s (median, normal 4G: 9 Mbps, 60 ms, CPU 4× slower; ADR 0007), on a mid-range Android phone.
 
 ## Commands
 
-| Task                      | Command                                      |
-| ------------------------- | -------------------------------------------- |
-| Install                   | `pnpm install`                               |
-| Run the app               | `pnpm dev` (http://localhost:5173)           |
-| All checks (what CI runs) | `pnpm check`                                 |
-| Lint / types / unit tests | `pnpm lint` · `pnpm typecheck` · `pnpm test` |
-| Production build          | `pnpm build`                                 |
-| Speed budget check        | `pnpm perf:budget` (after `pnpm build`)      |
-| End-to-end tests          | `pnpm test:e2e` (after `pnpm build`)         |
-| Rebuild demo 3D chunks    | `pnpm assets:demo`                           |
+| Task                       | Command                                                        |
+| -------------------------- | -------------------------------------------------------------- |
+| Install                    | `pnpm install`                                                 |
+| Run the app                | `pnpm dev` (http://localhost:5173)                             |
+| All checks (what CI runs)  | `pnpm check`                                                   |
+| Lint / types / unit tests  | `pnpm lint` · `pnpm typecheck` · `pnpm test`                   |
+| Production build           | `pnpm build`                                                   |
+| Speed budget check         | `pnpm perf:budget` (after `pnpm build`)                        |
+| Load-time check (ADR 0007) | `pnpm perf:load` (after `pnpm build`; idle machine, not in CI) |
+| End-to-end tests           | `pnpm test:e2e` (after `pnpm build`)                           |
+| Rebuild demo 3D chunks     | `pnpm assets:demo`                                             |
 
 ## Where things live
 
@@ -43,7 +44,7 @@ Helix Body3D is a free 3D anatomy app for medical students. It starts as a web a
 1. Ready to build: user story, acceptance criteria and design approved by the Product Owner.
 2. Code review passed (a different agent).
 3. Tests pass: unit, end-to-end and visual.
-4. Speed budget passes (`pnpm perf:budget`, plus device measurements for loading changes).
+4. Speed budget passes (`pnpm perf:budget`, plus `pnpm perf:load` and device measurements for loading changes).
 5. Anatomy accuracy signed off by the human expert (for content changes).
 6. Security and licences checked; credits present in the app.
 7. Release approved by the Product Owner; staged rollout with a tested rollback.

@@ -1,13 +1,24 @@
 import { z } from 'zod';
 
 /**
- * Structure IDs:
- * - `FMA:<number>` for real anatomy (Foundational Model of Anatomy, as used by BodyParts3D).
- * - `demo-<name>` for the placeholder shapes used until the real 3D data is processed.
+ * Structure IDs (ADR 0008), unique within a model set:
+ * - `FMA:<number>`: Foundational Model of Anatomy, no leading zero; preferred whenever the
+ *   source gives one.
+ * - `UBERON:<7 digits>`: Uberon, when the source has no FMA ID (Human Reference Atlas).
+ * - `<set>-<name>`: scoped to one model set, for a part with no usable ontology ID (none, or a
+ *   tissue ID shared by several parts): `hra-female-<name>`, and `demo-<name>` for the
+ *   placeholder shapes.
  */
+export const MODEL_SET_ID_PREFIXES = ['demo', 'hra-female'] as const;
+
 export const StructureIdSchema = z
   .string()
-  .regex(/^(FMA:\d+|demo-[a-z0-9-]+)$/, 'Use FMA:<number> or demo-<name>');
+  .regex(
+    new RegExp(
+      `^(FMA:[1-9]\\d*|UBERON:\\d{7}|(${MODEL_SET_ID_PREFIXES.join('|')})-[a-z0-9]+(-[a-z0-9]+)*)$`,
+    ),
+    'Use FMA:<number> (no leading zero), UBERON:<7 digits> or <set>-<name> (demo-, hra-female-)',
+  );
 
 export const BodySystemIdSchema = z.enum([
   'skeletal',

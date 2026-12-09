@@ -1,0 +1,4 @@
+{
+  "$comment": "Systems shown when a model set opens, where they differ from the defaultVisible flags in content/systems.json. Read by the app and by tests/perf/check-budgets.mjs, so the default-view budget is checked per set.",
+  "hra-female": ["integumentary", "skeletal", "cardiovascular", "respiratory"]
+}

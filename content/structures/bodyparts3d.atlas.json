@@ -1970,13 +1970,37 @@
     "FMA:268669": "cardiovascular-upper-limb"
   },
   "aliases": {
-    "FMA:14812": "FMA:50737",
-    "FMA:14831": "FMA:14824",
-    "FMA:63120": "FMA:7198",
-    "FMA:66358": "FMA:14749",
-    "FMA:66363": "FMA:14752",
-    "FMA:66364": "FMA:14753",
-    "FMA:71904": "FMA:50735",
-    "FMA:76903": "FMA:71889"
+    "FMA:14812": {
+      "id": "FMA:50737",
+      "names": ["Celiac trunk"]
+    },
+    "FMA:14831": {
+      "id": "FMA:14824",
+      "names": ["Marginal artery of colon"]
+    },
+    "FMA:63120": {
+      "id": "FMA:7198",
+      "names": ["Parenchyma of pancreas"]
+    },
+    "FMA:66358": {
+      "id": "FMA:14749",
+      "names": ["Trunk of superior mesenteric artery"]
+    },
+    "FMA:66363": {
+      "id": "FMA:14752",
+      "names": ["Trunk of right renal artery"]
+    },
+    "FMA:66364": {
+      "id": "FMA:14753",
+      "names": ["Trunk of left renal artery"]
+    },
+    "FMA:71904": {
+      "id": "FMA:50735",
+      "names": ["Pre-hepatic portal vein"]
+    },
+    "FMA:76903": {
+      "id": "FMA:71889",
+      "names": ["Left duct of caudate lobe of liver"]
+    }
   }
 }

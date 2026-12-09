@@ -1,9 +1,14 @@
-// Checks the real content files in /content and the demo asset manifest against the schemas.
+// Checks the real content files in /content and every built model set against the schemas.
+// A model set is `content/structures/<set>.json` (names), `content/structures/<set>.atlas.json`
+// (hash-free index of the built chunks, in git) and `apps/web/public/models/<set>/` (chunks,
+// not in git). Structure IDs are unique within a set; two sets may share an FMA ID (the
+// BodyParts3D male and the HRA female both have the left femur), as the app loads one set.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   AssetManifestSchema,
+  MODEL_SET_ID_PREFIXES,
   StructureFileSchema,
   SystemsFileSchema,
   assertUniqueIds,
@@ -16,9 +21,17 @@ const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'
 const structureDir = join(repoRoot, 'content', 'structures');
 // `*.atlas.json` files are indexes of built atlases, not structure files (checked below).
 const isAtlasIndex = (file: string): boolean => file.endsWith('.atlas.json');
-const structures: Structure[] = readdirSync(structureDir)
-  .filter((file) => file.endsWith('.json') && !isAtlasIndex(file))
-  .flatMap((file) => StructureFileSchema.parse(readJson(join(structureDir, file))).structures);
+/** Content entries per model set (`bodyparts3d`, `demo`, `hra-female`, ...). */
+const contentBySet = new Map<string, Structure[]>(
+  readdirSync(structureDir)
+    .filter((file) => file.endsWith('.json') && !isAtlasIndex(file))
+    .sort()
+    .map((file) => [
+      file.replace(/\.json$/, ''),
+      StructureFileSchema.parse(readJson(join(structureDir, file))).structures,
+    ]),
+);
+const structures: Structure[] = [...contentBySet.values()].flat();
 
 describe('content files', () => {
   it('systems.json is valid', () => {
@@ -28,9 +41,29 @@ describe('content files', () => {
     expect(systems.length).toBeGreaterThan(0);
   });
 
-  it('every structure is valid and has a unique ID', () => {
+  it('every structure is valid and has a unique ID within its model set', () => {
     expect(structures.length).toBeGreaterThan(0);
-    assertUniqueIds(structures);
+    for (const entries of contentBySet.values()) assertUniqueIds(entries);
+  });
+
+  it('set-scoped IDs live in their own model set (`hra-female-x` only in hra-female.json)', () => {
+    const wrong: string[] = [];
+    for (const [set, entries] of contentBySet) {
+      for (const { id } of entries) {
+        const prefix = MODEL_SET_ID_PREFIXES.find((p) => id.startsWith(`${p}-`));
+        if (prefix && prefix !== set) wrong.push(`${id} in ${set}.json`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('ontology IDs are canonical: FMA without leading zeros, UBERON with 7 digits', () => {
+    const wrong = structures
+      .map((s) => s.id)
+      .filter(
+        (id) => /^FMA:0/.test(id) || (id.startsWith('UBERON:') && !/^UBERON:\d{7}$/.test(id)),
+      );
+    expect(wrong).toEqual([]);
   });
 
   it('agents never mark demo content as approved', () => {
@@ -51,14 +84,21 @@ const manifestPaths = existsSync(modelsDir)
 describe.each(manifestPaths)('asset manifest %s', (manifestPath) => {
   const manifest = AssetManifestSchema.parse(readJson(manifestPath));
   const meshIds = new Set(manifest.chunks.flatMap((chunk) => chunk.structures));
-  const contentIds = new Set(structures.map((s) => s.id));
+  // models/<set>/manifest.json is described by content/structures/<set>.json.
+  const set = basename(dirname(manifestPath));
+  const entries = contentBySet.get(set) ?? [];
+  const contentIds = new Set(entries.map((s) => s.id));
 
-  it('every 3D structure has a content entry', () => {
+  it('has a content file of the same name', () => {
+    expect(contentBySet.has(set)).toBe(true);
+  });
+
+  it('every 3D structure has a content entry in its model set', () => {
     expect([...meshIds].filter((id) => !contentIds.has(id))).toEqual([]);
   });
 
   it('every structure is in the system its chunk says', () => {
-    const systemOf = new Map(structures.map((s) => [s.id, s.system]));
+    const systemOf = new Map(entries.map((s) => [s.id, s.system]));
     const wrong: string[] = [];
     for (const chunk of manifest.chunks) {
       for (const id of chunk.structures) {
@@ -71,6 +111,7 @@ describe.each(manifestPaths)('asset manifest %s', (manifestPath) => {
 
 // The built atlas is git-ignored; its committed, hash-free index lets CI check what ships.
 interface AtlasIndex {
+  source?: string;
   chunks: Record<
     string,
     {
@@ -82,7 +123,8 @@ interface AtlasIndex {
     }
   >;
   structures: Record<string, string>;
-  aliases: Record<string, string>;
+  /** Alias ID → the structure it resolves to and its English names (used by search). */
+  aliases: Record<string, { id: string; names: string[] }>;
 }
 interface Budgets {
   models: { chunkMaxKb: number; defaultLowDetailTotalMaxKb: number };
@@ -93,7 +135,9 @@ const atlasPaths = readdirSync(structureDir)
 
 describe.each(atlasPaths)('atlas index %s', (atlasPath) => {
   const atlas = readJson(atlasPath) as AtlasIndex;
-  const byId = new Map(structures.map((s) => [s.id, s]));
+  // <set>.atlas.json indexes <set>.json (for example hra-female.atlas.json and hra-female.json).
+  const set = basename(atlasPath).replace(/\.atlas\.json$/, '');
+  const byId = new Map((contentBySet.get(set) ?? []).map((s) => [s.id, s]));
   const budgets = readJson(join(repoRoot, 'tests', 'perf', 'budgets.json')) as Budgets;
   const { systems } = SystemsFileSchema.parse(readJson(join(repoRoot, 'content', 'systems.json')));
   const defaultSystems = new Set(systems.filter((s) => s.defaultVisible).map((s) => s.id));
@@ -112,7 +156,7 @@ describe.each(atlasPaths)('atlas index %s', (atlasPath) => {
     expect(wrong).toEqual([]);
   });
 
-  it('chunk structure counts match the index, and aliases point at indexed structures', () => {
+  it('chunk structure counts match the index; aliases point at indexed structures and have names', () => {
     const counts = new Map<string, number>();
     for (const base of Object.values(atlas.structures))
       counts.set(base, (counts.get(base) ?? 0) + 1);
@@ -121,15 +165,25 @@ describe.each(atlasPaths)('atlas index %s', (atlasPath) => {
       .map(([base]) => base);
     expect(wrong).toEqual([]);
     const badAliases = Object.entries(atlas.aliases).filter(
-      ([alias, target]) => !(target in atlas.structures) || alias in atlas.structures,
+      ([alias, target]) =>
+        typeof target?.id !== 'string' ||
+        !(target.id in atlas.structures) ||
+        alias in atlas.structures ||
+        !Array.isArray(target.names) ||
+        target.names.length === 0 ||
+        target.names.some((n) => typeof n !== 'string' || !n.trim()),
     );
     expect(badAliases).toEqual([]);
   });
 
+  it('has a content file of the same name and names its source', () => {
+    expect(contentBySet.has(set)).toBe(true);
+    expect(atlas.source).toBeTruthy();
+  });
+
   it('every entry of the matching content file is in the index; aliases have no entry', () => {
-    // bodyparts3d.atlas.json indexes bodyparts3d.json.
-    const contentFile = atlasPath.replace(/\.atlas\.json$/, '.json');
-    const entries = StructureFileSchema.parse(readJson(contentFile)).structures;
+    const entries = contentBySet.get(set) ?? [];
+    expect(entries.length).toBeGreaterThan(0);
     expect(entries.map((s) => s.id).filter((id) => !(id in atlas.structures))).toEqual([]);
     const ids = new Set(entries.map((s) => s.id));
     expect(Object.keys(atlas.aliases).filter((alias) => ids.has(alias))).toEqual([]);

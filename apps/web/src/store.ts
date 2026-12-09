@@ -3,15 +3,21 @@ import type { BodySystemId, Structure } from '@helix/content-schema';
 import type { RenderBackend, Viewer, ViewerEvent } from '@helix/engine';
 import {
   MODEL_SETS,
-  defaultVisibleSystems,
+  BODY_SETS,
+  defaultSystemsFor,
   demoFallbackAllowed,
   modelSetForUrl,
   preferredModelSet,
   systems,
+  writeBodyToUrl,
+  bodyFromUrl,
+  type Body,
   type ModelSetId,
 } from './content';
 
 interface AppState {
+  /** The model set asked for (from the URL or the Male / Female switch). */
+  requestedSet: ModelSetId;
   viewer: Viewer | null;
   /** The model set the viewer is showing; known once its manifest has loaded. */
   modelSet: ModelSetId | null;
@@ -37,6 +43,8 @@ interface AppState {
   /** Changes on Retry; the 3D view restarts when it changes. */
   attempt: number;
   retry: () => void;
+  /** Switches the body: the viewer is disposed and recreated with the other model set. */
+  switchBody: (body: Body) => void;
   /** Tries the names download again after it failed. */
   reloadNames: () => void;
   setViewer: (viewer: Viewer | null) => void;
@@ -46,27 +54,37 @@ interface AppState {
 }
 
 const preferred = preferredModelSet();
-/** Start downloading names and descriptions right away, in parallel with the 3D data. */
-const preferredStructures = MODEL_SETS[preferred].loadStructures();
-// Errors are reported when the manifest event uses this promise; avoid an unhandled warning.
-preferredStructures.catch(() => undefined);
+/** Names for the set being loaded; started right away, in parallel with the 3D data. */
+let pendingNames: {
+  set: ModelSetId;
+  promise: ReturnType<(typeof MODEL_SETS)[ModelSetId]['loadStructures']>;
+};
+function startNames(set: ModelSetId): void {
+  const promise = MODEL_SETS[set].loadStructures();
+  // Errors are reported when the manifest event uses this promise; avoid an unhandled warning.
+  promise.catch(() => undefined);
+  pendingNames = { set, promise };
+}
+startNames(preferred);
 
 /** Keeps systems in the order of systems.json, which is also the loading priority. */
 const ordered = (list: BodySystemId[]) =>
   systems.map((s) => s.id).filter((id) => list.includes(id));
 
-export const preferredManifestUrl = MODEL_SETS[preferred].manifestUrl;
-export const fallbackManifestUrl =
-  preferred === 'demo' || !demoFallbackAllowed ? undefined : MODEL_SETS.demo.manifestUrl;
+/** The manifest to load for a set, and the demo fallback where the build allows one. */
+export const manifestUrlFor = (set: ModelSetId): string => MODEL_SETS[set].manifestUrl;
+export const fallbackManifestUrlFor = (set: ModelSetId): string | undefined =>
+  set === 'demo' || !demoFallbackAllowed ? undefined : MODEL_SETS.demo.manifestUrl;
 
 export const useAppStore = create<AppState>((set, get) => ({
+  requestedSet: preferred,
   viewer: null,
   modelSet: null,
   structures: [],
   structureById: new Map(),
   backend: null,
   availableSystems: [],
-  visibleSystems: defaultVisibleSystems,
+  visibleSystems: defaultSystemsFor(preferred),
   selectedId: null,
   dataSources: [],
   previewMs: null,
@@ -110,6 +128,36 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
   },
 
+  switchBody: (body) => {
+    const target = BODY_SETS[body];
+    if (get().requestedSet === target) return;
+    writeBodyToUrl(body);
+    // Loading marks start again for the new body.
+    delete document.documentElement.dataset['interactive'];
+    delete document.documentElement.dataset['lod0Complete'];
+    startNames(target);
+    set((state) => ({
+      requestedSet: target,
+      attempt: state.attempt + 1,
+      viewer: null,
+      modelSet: null,
+      structures: [],
+      structureById: new Map(),
+      availableSystems: [],
+      visibleSystems: defaultSystemsFor(target),
+      selectedId: null,
+      dataSources: [],
+      previewMs: null,
+      interactiveMs: null,
+      lod0CompleteMs: null,
+      downloadedBytes: 0,
+      allDetailLoaded: false,
+      error: null,
+      fatalError: null,
+      structuresStatus: 'loading',
+    }));
+  },
+
   setViewer: (viewer) => set({ viewer }),
 
   toggleSystem: (system) => {
@@ -139,7 +187,9 @@ export const useAppStore = create<AppState>((set, get) => ({
         set({ structuresStatus: 'loading' });
         set({ modelSet, availableSystems: ordered(event.systems), dataSources: event.sources });
         const loading =
-          modelSet === preferred ? preferredStructures : MODEL_SETS[modelSet].loadStructures();
+          pendingNames.set === modelSet
+            ? pendingNames.promise
+            : MODEL_SETS[modelSet].loadStructures();
         loading
           .then((structures) =>
             set({
@@ -182,3 +232,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 }));
+
+// Browser Back/Forward: follow the body named in the URL.
+window.addEventListener('popstate', () => {
+  if (new URLSearchParams(window.location.search).get('models') === 'demo') return;
+  useAppStore.getState().switchBody(bodyFromUrl());
+});

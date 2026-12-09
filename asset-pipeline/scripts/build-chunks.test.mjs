@@ -91,6 +91,29 @@ test('buildChunks rejects meshes that are not named with a structure ID', async 
   }
 });
 
+test('buildChunks accepts every structure ID form of ADR 0008', async () => {
+  const io = await createIO();
+  const inputDir = await mkdtemp(join(tmpdir(), 'helix-in-'));
+  const outDir = await mkdtemp(join(tmpdir(), 'helix-out-'));
+  try {
+    await io.write(join(inputDir, 'skeletal__head-neck.glb'), sphereDocument('UBERON:0002113'));
+    await io.write(
+      join(inputDir, 'skeletal__thorax.glb'),
+      sphereDocument('hra-female-left-kidney'),
+    );
+    const manifest = await buildChunks({ inputDir, outDir, outRoot: tmpdir(), sources: ['Test'] });
+    const ids = manifest.chunks.filter((c) => c.lod === 0).flatMap((c) => c.structures);
+    assert.deepEqual(ids.sort(), ['UBERON:0002113', 'hra-female-left-kidney']);
+    // The exact ID (with ':') must survive in node extras.
+    const lod0 = manifest.chunks.find((c) => c.structures[0] === 'UBERON:0002113' && c.lod === 0);
+    const written = await io.read(join(outDir, lod0.url));
+    assert.equal(written.getRoot().listNodes()[0].getExtras().structureId, 'UBERON:0002113');
+  } finally {
+    await rm(inputDir, { recursive: true, force: true });
+    await rm(outDir, { recursive: true, force: true });
+  }
+});
+
 test('buildChunks refuses to delete an output folder outside its root', async () => {
   const inputDir = await mkdtemp(join(tmpdir(), 'helix-in-'));
   try {

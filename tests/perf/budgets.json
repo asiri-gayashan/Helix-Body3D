@@ -12,17 +12,18 @@
   },
   "content": {
     "$comment": "Structure names and descriptions. Loaded in parallel with the 3D data. The largest file counts toward the JavaScript path totals (ADR 0003) and also has its own limit here.",
-    "chunkPrefixes": ["bodyparts3d-", "demo-"],
+    "chunkPrefixes": ["bodyparts3d-", "demo-", "hra-female-"],
     "maxGzipKb": 120
   },
   "models": {
     "$comment": "Every model set found in apps/web/public/models/ is checked.",
     "dir": "apps/web/public/models",
     "chunkMaxKb": 3072,
-    "defaultLowDetailTotalMaxKb": 1024
+    "defaultLowDetailTotalMaxKb": 1024,
+    "$defaultsNote": "Each set is checked with its own default systems (apps/web/src/default-systems.json, else content/systems.json)."
   },
   "timing": {
-    "$comment": "Checked by the e2e test on CI hardware, and by hand on a mid-range Android phone over 4G.",
+    "$comment": "modelInteractiveMs is the 'usable' limit: the whole low-detail default view (model-lod0-complete), median on normal 4G (ADR 0007). Checked by `pnpm perf:load` on an idle machine (not in CI), by the e2e test with STRICT_TIMING=1, and on a mid-range Android phone.",
     "previewVisibleMs": 500,
     "modelInteractiveMs": 2000
   }

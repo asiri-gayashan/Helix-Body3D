@@ -218,22 +218,30 @@ test.describe('view controls', () => {
 
   test('dragging cancels a running move', async ({ page }) => {
     await open(page);
-    const start = await settled(page);
+    await settled(page);
     await page.getByRole('button', { name: 'Rotate left' }).click();
     await settled(page);
     const goal = await getView(page);
-    await page.keyboard.press('r');
-    await settled(page);
-    // Start the same move, then grab the model straight away.
     const box = (await page.locator('canvas.viewer-canvas').boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.evaluate(() =>
-      (window as unknown as { __helixViewer: { rotate(d: string): void } }).__helixViewer.rotate(
-        'left',
-      ),
-    );
-    await page.mouse.down();
-    const held = await getView(page);
+    // Start the move, then grab the model straight away. On a busy machine the 180 ms move can
+    // finish before the grab arrives; that run proves nothing, so it is tried again (up to 5×).
+    let grabbed: { start: View; held: View } | null = null;
+    for (let attempt = 0; attempt < 5 && !grabbed; attempt++) {
+      await page.keyboard.press('r');
+      const start = await settled(page);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.evaluate(() =>
+        (window as unknown as { __helixViewer: { rotate(d: string): void } }).__helixViewer.rotate(
+          'left',
+        ),
+      );
+      await page.mouse.down();
+      const held = await getView(page);
+      if (viewDistance(held, goal) > 0.05) grabbed = { start, held };
+      else await page.mouse.up();
+    }
+    expect(grabbed, 'the grab never landed while the move was running').not.toBeNull();
+    const { start, held } = grabbed!;
     await page.waitForTimeout(400);
     const later = await getView(page);
     await page.mouse.up();

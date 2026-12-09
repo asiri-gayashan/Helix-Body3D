@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AssetManifestSchema,
   MAX_CHUNK_BYTES,
+  StructureIdSchema,
   StructureSchema,
   assertUniqueIds,
   checkLodPairs,
@@ -69,8 +70,43 @@ describe('StructureSchema', () => {
     expect(StructureSchema.parse({ ...draft, id: 'FMA:9611' }).id).toBe('FMA:9611');
   });
 
+  it('accepts the ID forms of ADR 0008', () => {
+    for (const id of [
+      'FMA:9611',
+      'UBERON:0002097',
+      'UBERON:7500033',
+      'hra-female-allen-head-of-caudate-l',
+      'hra-female-ilium-compact-bone-r',
+      'demo-x',
+    ]) {
+      expect(StructureIdSchema.parse(id)).toBe(id);
+    }
+  });
+
   it('rejects other ID formats', () => {
     expect(() => StructureSchema.parse({ ...draft, id: 'femur' })).toThrow();
+    for (const id of [
+      'FMA:',
+      'fma:9611',
+      'FMA:96a',
+      'FMA:0329299',
+      'UBERON:123',
+      'UBERON:00020970',
+      'UBERON:',
+      'UBERON_0002097',
+      'uberon:0002097',
+      'hra-female-',
+      'hra-female-Skin',
+      'hra-female-skin_l',
+      'hra-female--skin',
+      'hra-female-skin-',
+      'hra-male-skin',
+      'bodyparts3d-femur',
+      'VH_F_skin',
+      ' FMA:9611',
+    ]) {
+      expect(StructureIdSchema.safeParse(id).success, id).toBe(false);
+    }
   });
 
   it('requires a reviewer and date for approved content', () => {
