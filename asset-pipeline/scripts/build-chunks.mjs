@@ -11,8 +11,8 @@
 
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { basename, isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Logger, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, simplify, weld } from '@gltf-transform/functions';
@@ -25,6 +25,17 @@ export const LOW_DETAIL_RATIO = 0.2;
 export const LOW_DETAIL_ERROR = 0.01;
 
 const STRUCTURE_ID = /^(FMA:\d+|demo-[a-z0-9-]+)$/;
+
+/** Built model sets live here; buildChunks only deletes folders inside it. */
+export const MODELS_ROOT = fileURLToPath(new URL('../../apps/web/public/models/', import.meta.url));
+
+/** Refuses to delete a folder that is not strictly inside `root`. */
+export function assertInside(dir, root) {
+  const rel = relative(resolve(root), resolve(dir));
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) {
+    throw new Error(`Refusing to delete ${dir}: it is not inside ${root}`);
+  }
+}
 
 export async function createIO() {
   await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
@@ -84,12 +95,14 @@ export async function buildChunks({
   outDir,
   sources,
   lowDetail = { ratio: LOW_DETAIL_RATIO, error: LOW_DETAIL_ERROR },
+  outRoot = MODELS_ROOT,
 }) {
+  assertInside(outDir, outRoot);
   const io = await createIO();
   const files = (await readdir(inputDir)).filter((f) => f.endsWith('.glb')).sort();
   if (files.length === 0) throw new Error(`No .glb files in ${inputDir}`);
 
-  await rm(outDir, { recursive: true, force: true });
+  await rm(outDir, { recursive: true, force: true, maxRetries: 3 });
   await mkdir(outDir, { recursive: true });
 
   const chunks = [];
@@ -138,7 +151,8 @@ export async function buildChunks({
   const lodProblems = checkLodPairs(manifest);
   if (lodProblems.length > 0) throw new Error(lodProblems.join('\n'));
 
-  await writeFile(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  // Minified: the manifest is on the loading critical path.
+  await writeFile(join(outDir, 'manifest.json'), JSON.stringify(manifest));
   return manifest;
 }
 

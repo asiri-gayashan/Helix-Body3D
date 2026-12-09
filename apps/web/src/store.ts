@@ -4,6 +4,7 @@ import type { RenderBackend, Viewer, ViewerEvent } from '@helix/engine';
 import {
   MODEL_SETS,
   defaultVisibleSystems,
+  demoFallbackAllowed,
   modelSetForUrl,
   preferredModelSet,
   systems,
@@ -24,9 +25,20 @@ interface AppState {
   dataSources: string[];
   previewMs: number | null;
   interactiveMs: number | null;
+  /** When every low-detail chunk of the visible systems was on screen. */
+  lod0CompleteMs: number | null;
   downloadedBytes: number;
   allDetailLoaded: boolean;
   error: string | null;
+  /** The 3D data could not load at all; the app shows a Retry button. */
+  fatalError: string | null;
+  /** Names and descriptions load separately from the 3D data. */
+  structuresStatus: 'loading' | 'loaded' | 'failed';
+  /** Changes on Retry; the 3D view restarts when it changes. */
+  attempt: number;
+  retry: () => void;
+  /** Tries the names download again after it failed. */
+  reloadNames: () => void;
   setViewer: (viewer: Viewer | null) => void;
   toggleSystem: (system: BodySystemId) => void;
   showSystem: (system: BodySystemId) => void;
@@ -44,7 +56,8 @@ const ordered = (list: BodySystemId[]) =>
   systems.map((s) => s.id).filter((id) => list.includes(id));
 
 export const preferredManifestUrl = MODEL_SETS[preferred].manifestUrl;
-export const fallbackManifestUrl = preferred === 'demo' ? undefined : MODEL_SETS.demo.manifestUrl;
+export const fallbackManifestUrl =
+  preferred === 'demo' || !demoFallbackAllowed ? undefined : MODEL_SETS.demo.manifestUrl;
 
 export const useAppStore = create<AppState>((set, get) => ({
   viewer: null,
@@ -58,9 +71,44 @@ export const useAppStore = create<AppState>((set, get) => ({
   dataSources: [],
   previewMs: null,
   interactiveMs: null,
+  lod0CompleteMs: null,
   downloadedBytes: 0,
   allDetailLoaded: false,
   error: null,
+  fatalError: null,
+  structuresStatus: 'loading',
+  attempt: 0,
+
+  retry: () =>
+    set((state) => ({
+      error: null,
+      fatalError: null,
+      attempt: state.attempt + 1,
+      interactiveMs: null,
+      lod0CompleteMs: null,
+      downloadedBytes: 0,
+      allDetailLoaded: false,
+      modelSet: null,
+      availableSystems: [],
+    })),
+
+  reloadNames: () => {
+    const { modelSet } = get();
+    if (!modelSet) return;
+    set({ structuresStatus: 'loading', error: null });
+    MODEL_SETS[modelSet]
+      .loadStructures()
+      .then((structures) =>
+        set({
+          structures,
+          structureById: new Map(structures.map((s) => [s.id, s])),
+          structuresStatus: 'loaded',
+        }),
+      )
+      .catch((error: unknown) => {
+        set({ error: `Names could not load: ${String(error)}`, structuresStatus: 'failed' });
+      });
+  },
 
   setViewer: (viewer) => set({ viewer }),
 
@@ -84,15 +132,24 @@ export const useAppStore = create<AppState>((set, get) => ({
         break;
       case 'manifest': {
         const modelSet = modelSetForUrl(event.url);
+        if (!modelSet) {
+          set({ error: `Unknown model set: ${event.url}`, fatalError: `Unknown model set` });
+          break;
+        }
+        set({ structuresStatus: 'loading' });
         set({ modelSet, availableSystems: ordered(event.systems), dataSources: event.sources });
         const loading =
           modelSet === preferred ? preferredStructures : MODEL_SETS[modelSet].loadStructures();
         loading
           .then((structures) =>
-            set({ structures, structureById: new Map(structures.map((s) => [s.id, s])) }),
+            set({
+              structures,
+              structureById: new Map(structures.map((s) => [s.id, s])),
+              structuresStatus: 'loaded',
+            }),
           )
           .catch((error: unknown) => {
-            set({ error: `Names could not load: ${String(error)}` });
+            set({ error: `Names could not load: ${String(error)}`, structuresStatus: 'failed' });
           });
         break;
       }
@@ -104,6 +161,11 @@ export const useAppStore = create<AppState>((set, get) => ({
         document.getElementById('preview')?.classList.add('hidden');
         break;
       }
+      case 'lod0-complete':
+        set({ lod0CompleteMs: event.ms });
+        performance.mark('model-lod0-complete');
+        document.documentElement.dataset['lod0Complete'] = 'true';
+        break;
       case 'chunk-loaded':
         set((state) => ({ downloadedBytes: state.downloadedBytes + event.bytes }));
         break;
@@ -115,7 +177,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         break;
       case 'error':
         console.error('[viewer]', event.message);
-        set({ error: event.message });
+        set({ error: event.message, ...(event.fatal ? { fatalError: event.message } : {}) });
         break;
     }
   },

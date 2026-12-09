@@ -31,6 +31,38 @@ const chunk = (lod: 0 | 1, structures: string[]) => ({
   structures,
 });
 
+describe('StructureSchema: approved entries', () => {
+  const approved = { status: 'approved' as const, reviewer: 'Dr. A', date: '2026-01-01' };
+
+  it('accepts an approved structure with a Latin name and description', () => {
+    expect(StructureSchema.safeParse({ ...draft, review: approved }).success).toBe(true);
+  });
+
+  it('rejects an approved structure without a Latin name', () => {
+    const result = StructureSchema.safeParse({
+      ...draft,
+      names: { en: 'Femur' },
+      review: approved,
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['names', 'la']);
+  });
+
+  it('rejects an approved structure without a description', () => {
+    const rest: Record<string, unknown> = { ...draft, review: approved };
+    delete rest['description'];
+    const result = StructureSchema.safeParse(rest);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['description']);
+  });
+
+  it('still allows drafts without a Latin name or description', () => {
+    const rest: Record<string, unknown> = { ...draft, names: { en: 'Femur' } };
+    delete rest['description'];
+    expect(StructureSchema.safeParse(rest).success).toBe(true);
+  });
+});
+
 describe('StructureSchema', () => {
   it('accepts FMA and demo IDs', () => {
     expect(StructureSchema.parse(draft).id).toBe('demo-femur-left');

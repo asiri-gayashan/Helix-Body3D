@@ -2,7 +2,7 @@ import { InfoPanel } from './components/InfoPanel';
 import { SearchBox } from './components/SearchBox';
 import { StatusBar } from './components/StatusBar';
 import { SystemToggles } from './components/SystemToggles';
-import { ViewerCanvas } from './components/ViewerCanvas';
+import { ViewStage } from './components/ViewStage';
 
 export function App() {
   return (
@@ -17,7 +17,7 @@ export function App() {
         <SystemToggles />
       </aside>
       <main className="stage">
-        <ViewerCanvas />
+        <ViewStage />
       </main>
       <aside className="panel panel-right" aria-label="Selected structure">
         <InfoPanel />

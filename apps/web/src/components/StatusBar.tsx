@@ -9,6 +9,7 @@ export function StatusBar() {
   const backend = useAppStore((s) => s.backend);
   const previewMs = useAppStore((s) => s.previewMs);
   const interactiveMs = useAppStore((s) => s.interactiveMs);
+  const lod0CompleteMs = useAppStore((s) => s.lod0CompleteMs);
   const downloaded = useAppStore((s) => s.downloadedBytes);
   const allDetail = useAppStore((s) => s.allDetailLoaded);
   const error = useAppStore((s) => s.error);
@@ -24,6 +25,7 @@ export function StatusBar() {
           </span>
           {previewMs !== null && <span>Preview: {seconds(previewMs)}</span>}
           <span>Usable: {interactiveMs !== null ? seconds(interactiveMs) : 'loading…'}</span>
+          {lod0CompleteMs !== null && <span>Full view: {seconds(lod0CompleteMs)}</span>}
           <span>Downloaded: {size(downloaded)}</span>
           {allDetail && <span>All detail loaded</span>}
         </>

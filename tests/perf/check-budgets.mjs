@@ -37,37 +37,67 @@ try {
 // HTML (holds the inline preview image).
 check('index.html', kb(statSync(join(dist, 'index.html')).size), budgets.html.indexMaxKb);
 
-// JavaScript: entry chunk plus whichever renderer chunk the device downloads.
-const jsFiles = readdirSync(assetsDir).filter((f) => f.endsWith('.js'));
-const find = (prefix) => jsFiles.find((f) => f.startsWith(prefix));
-const sizeOf = (file) => (file ? gzipKb(join(assetsDir, file)) : 0);
-
-const html = readFileSync(join(dist, 'index.html'), 'utf8');
-const entryName = /src="\/assets\/([^"]+\.js)"/.exec(html)?.[1];
-const entry = sizeOf(entryName);
-const webgl = sizeOf(find('three.module-'));
-const webgpu = sizeOf(find('three.webgpu-'));
-const isContent = (f) => budgets.content.chunkPrefixes.some((prefix) => f.startsWith(prefix));
-const shared = jsFiles
-  .filter(
-    (f) =>
-      f !== entryName &&
-      !f.startsWith('three.module-') &&
-      !f.startsWith('three.webgpu-') &&
-      !isContent(f),
-  )
-  .reduce((sum, f) => sum + sizeOf(f), 0);
+// JavaScript: only files a visitor downloads, found through Vite's build manifest
+// (so stale files left in dist/assets cannot change the numbers).
+const manifestFile = join(dist, '.vite/manifest.json');
+if (!existsSync(manifestFile)) {
+  console.error('No Vite manifest (dist/.vite/manifest.json). Run `pnpm build` first.');
+  process.exit(1);
+}
+const viteManifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
+const chunks = Object.values(viteManifest).filter((c) => c.file?.endsWith('.js'));
+const sizeOfFile = (file) => gzipKb(join(dist, file));
+const entryChunk = chunks.find((c) => c.isEntry);
+if (!entryChunk) {
+  console.error('The Vite manifest has no entry chunk.');
+  process.exit(1);
+}
+/** The entry plus everything it imports statically (loaded before the app starts). */
+const staticFiles = new Set();
+const visit = (chunk) => {
+  if (!chunk || staticFiles.has(chunk.file)) return;
+  staticFiles.add(chunk.file);
+  for (const key of chunk.imports ?? []) visit(viteManifest[key]);
+};
+visit(entryChunk);
+const baseName = (file) => file.split('/').pop();
+const fileWith = (prefix) => chunks.find((c) => baseName(c.file).startsWith(prefix))?.file;
+const entry = sizeOfFile(entryChunk.file);
+const shared = [...staticFiles]
+  .filter((f) => f !== entryChunk.file)
+  .reduce((sum, f) => sum + sizeOfFile(f), 0);
+const webglFile = fileWith('three.module-');
+const webgpuFile = fileWith('three.webgpu-');
+const webgl = webglFile ? sizeOfFile(webglFile) : 0;
+const webgpu = webgpuFile ? sizeOfFile(webgpuFile) : 0;
+const contentFiles = chunks
+  .map((c) => c.file)
+  .filter((f) => budgets.content.chunkPrefixes.some((prefix) => baseName(f).startsWith(prefix)));
+// A visitor downloads one model set's names, so the largest names chunk counts toward the path.
+const namesGzipKb = Math.max(0, ...contentFiles.map(sizeOfFile));
 
 const js = budgets.javascript;
 check('JS entry (app + 3D core)', entry, js.entryMaxGzipKb);
 check('WebGL renderer chunk', webgl, js.webglRendererMaxGzipKb);
 check('WebGPU renderer chunk', webgpu, js.webgpuRendererMaxGzipKb);
-check('JS total, WebGL path', entry + shared + webgl, js.webglPathTotalMaxGzipKb);
-check('JS total, WebGPU path', entry + shared + webgpu, js.webgpuPathTotalMaxGzipKb);
+check(
+  'JS total, WebGL path (with names)',
+  entry + shared + namesGzipKb + webgl,
+  js.webglPathTotalMaxGzipKb,
+);
+check(
+  'JS total, WebGPU path (with names)',
+  entry + shared + namesGzipKb + webgpu,
+  js.webgpuPathTotalMaxGzipKb,
+);
 
-// Structure names: loaded alongside the 3D data, so budgeted on their own.
-for (const file of jsFiles.filter(isContent)) {
-  check(`Names: ${file.replace(/-[\w-]+\.js$/, '')}`, sizeOf(file), budgets.content.maxGzipKb);
+// Structure names count toward the path totals above (ADR 0003); each file also has its own limit.
+for (const file of contentFiles) {
+  check(
+    `Names: ${baseName(file).replace(/-[\w-]+\.js$/, '')}`,
+    sizeOfFile(file),
+    budgets.content.maxGzipKb,
+  );
 }
 
 // 3D chunks, for every model set that has been built.

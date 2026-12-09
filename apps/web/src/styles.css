@@ -9,7 +9,21 @@
   --color-warning-bg: #fff7e6;
   --color-warning-text: #8a5a00;
   --color-error: #b42318;
+  --color-border-strong: #6b7280;
+  --color-on-accent: #ffffff;
+  --color-accent-tint: #dbe7fd;
+  --color-surface-overlay: rgb(255 255 255 / 0.92);
+  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.1);
   --radius: 10px;
+  --radius-sm: 8px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 14px;
+  --text-close: 22px;
+  --opacity-disabled: 0.45;
+  --help-width: 340px;
+  --control-size: 36px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -18,6 +32,21 @@
   --header-height: 56px;
   --status-height: 32px;
   color-scheme: light;
+}
+
+/* A phone on its side: smaller header and side panels leave room for the 3D view. */
+@media (pointer: coarse) and (max-height: 500px) {
+  :root {
+    --panel-width: 190px;
+    --header-height: 48px;
+  }
+}
+
+/* Touch screens: every control is at least 44 x 44 px. */
+@media (pointer: coarse) {
+  :root {
+    --control-size: 44px;
+  }
 }
 
 * {
@@ -78,6 +107,16 @@ input {
   position: relative;
   min-width: 0;
   min-height: 0;
+}
+
+/* The focusable 3D view: keyboard shortcuts work while focus is inside it. */
+.stage-view {
+  position: absolute;
+  inset: 0;
+}
+
+.stage-view:focus-visible {
+  outline-offset: -3px;
 }
 
 .viewer-canvas {
@@ -303,4 +342,332 @@ input {
   .brand span {
     display: none;
   }
+}
+
+/* Phones: give the 3D view most of the screen; the panels scroll below it. */
+@media (max-width: 820px) and (min-height: 560px) {
+  .stage {
+    min-height: 50dvh;
+  }
+
+  .panel {
+    max-height: 19dvh;
+  }
+}
+
+/* View controls: buttons over the 3D canvas */
+.view-controls {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none; /* the model stays tappable between the buttons */
+}
+
+.vc-bar,
+.vc-help,
+.vc-sheet {
+  pointer-events: auto;
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-overlay);
+}
+
+.vc-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.vc-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.vc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.vc-label .vc-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.vc-pad {
+  display: grid;
+  grid-template: repeat(3, var(--control-size)) / repeat(3, var(--control-size));
+  grid-template-areas:
+    '. up .'
+    'left . right'
+    '. down .';
+  gap: var(--space-1);
+}
+
+.vc-pad .vc-up {
+  grid-area: up;
+}
+.vc-pad .vc-left {
+  grid-area: left;
+}
+.vc-pad .vc-right {
+  grid-area: right;
+}
+.vc-pad .vc-down {
+  grid-area: down;
+}
+
+.vc-stack,
+.vc-row,
+.vc-pad-row {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.vc-stack {
+  flex-direction: column;
+}
+
+.vc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* Rotate is tinted with the accent colour, Move stays neutral. */
+.vc-group-rotate .vc-button,
+.vc-tint {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+
+.vc-button:hover:not([aria-disabled='true']) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.vc-button:active:not([aria-disabled='true']) {
+  background: var(--color-bg);
+}
+
+.vc-button[aria-disabled='true'] {
+  color: var(--color-muted);
+  opacity: var(--opacity-disabled);
+  cursor: default;
+}
+
+.vc-button[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.vc-help {
+  /* Opaque: text behind a see-through sheet is hard to read. */
+  background: var(--color-surface);
+  order: -1;
+  width: min(var(--help-width), 100%);
+  padding: var(--space-3) var(--space-4);
+}
+
+.vc-help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vc-help h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.vc-close {
+  width: var(--control-size);
+  height: var(--control-size);
+  margin: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-muted);
+  font-size: var(--text-close);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.vc-help dl {
+  margin: var(--space-2) 0 0;
+}
+
+.vc-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-md);
+}
+
+.vc-help-row:first-child {
+  border-top: 0;
+}
+
+.vc-help dt {
+  margin: 0;
+}
+
+.vc-help dd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.vc-help kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--color-bg);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.vc-help-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.vc-hint {
+  order: 0;
+  margin: 0;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-overlay);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.vc-text-button {
+  width: auto;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  font-size: var(--text-md);
+}
+
+.vc-sheet-help .vc-text-button {
+  width: 100%;
+}
+
+/* Compact controls: one row along the bottom, the rest in a sheet above it. */
+.view-controls[data-compact] {
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  align-items: center;
+}
+
+.view-controls[data-compact] .vc-bar {
+  padding: var(--space-1);
+}
+
+.vc-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  order: -1;
+  padding: var(--space-2) var(--space-3);
+}
+
+.vc-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Shortcuts list as a bottom sheet: never clipped by, or hidden behind, the header. */
+.view-controls[data-compact] .vc-help {
+  position: fixed;
+  z-index: 20;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  width: auto;
+  max-height: min(60dvh, calc(100dvh - var(--header-height) - var(--space-4)));
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vc-button {
+    transition:
+      color 120ms,
+      border-color 120ms;
+  }
+}
+
+/* Notices over the 3D view */
+.stage-notice {
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - var(--space-4));
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--text-md);
+  text-align: center;
+  pointer-events: none;
+}
+
+.stage-notice-error {
+  top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-error);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-overlay);
+  pointer-events: auto;
+}
+
+.stage-notice-error p {
+  margin: 0 0 var(--space-3);
+}
+
+.stage-notice-error button {
+  min-height: var(--control-size);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  cursor: pointer;
 }

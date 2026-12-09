@@ -9,3 +9,5 @@ Planning documents written before the build started:
 Copies also live in the "Helix Body3D" Claude Project.
 
 Add new research here as Markdown files: one topic per file, with sources and the date.
+
+- [Human Reference Atlas 3D reference organs: files, licence and placement](human-reference-atlas.md) (8 Dec 2026)

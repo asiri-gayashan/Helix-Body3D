@@ -56,20 +56,39 @@ export const ReviewSchema = z.discriminatedUnion('status', [
   }),
 ]);
 
-export const StructureSchema = z.object({
-  id: StructureIdSchema,
-  names: z.object({
-    en: z.string().min(1),
-    /** Terminologia Anatomica 2 name. Optional while draft; required for release. */
-    la: z.string().min(1).optional(),
-  }),
-  system: BodySystemIdSchema,
-  region: RegionIdSchema,
-  /** Optional while draft; required for release. */
-  description: z.string().min(1).max(600).optional(),
-  sources: z.array(SourceSchema),
-  review: ReviewSchema,
-});
+export const StructureSchema = z
+  .object({
+    id: StructureIdSchema,
+    names: z.object({
+      en: z.string().min(1),
+      /** Terminologia Anatomica 2 name. Optional while draft; required for release. */
+      la: z.string().min(1).optional(),
+    }),
+    system: BodySystemIdSchema,
+    region: RegionIdSchema,
+    /** Optional while draft; required for release. */
+    description: z.string().min(1).max(600).optional(),
+    sources: z.array(SourceSchema),
+    review: ReviewSchema,
+  })
+  /** "Latin name and description required for release": an approved entry must have both. */
+  .superRefine((structure, ctx) => {
+    if (structure.review.status !== 'approved') return;
+    if (!structure.names.la) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['names', 'la'],
+        message: 'An approved structure needs a Latin name',
+      });
+    }
+    if (!structure.description) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['description'],
+        message: 'An approved structure needs a description',
+      });
+    }
+  });
 export type Structure = z.infer<typeof StructureSchema>;
 
 export const StructureFileSchema = z.object({

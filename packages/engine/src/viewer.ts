@@ -3,6 +3,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { AssetManifest, BodySystemId, Chunk, Lod } from '@helix/content-schema';
+import {
+  cloneView,
+  easeOutCubic,
+  interpolateView,
+  planMove,
+  panView,
+  rotateView,
+  zoomView,
+  type CameraView,
+} from './camera-moves.js';
 import { planLoadOrder } from './load-plan.js';
 import { createRenderer } from './renderer.js';
 import type { Viewer, ViewerOptions } from './types.js';
@@ -20,6 +30,11 @@ const SELECT_COLOR = '#2f6fed';
 const FADED_OPACITY = 0.12;
 /** A pointer that moves further than this between down and up is a drag, not a tap. */
 const TAP_TOLERANCE_PX = 6;
+/** The view the app starts in, and the one "reset view" returns to. */
+/** Slightly further back and lower than the body centre, so the feet clear the controls on phones. */
+const START_VIEW: CameraView = { position: [0, 0.95, 3.7], target: [0, 0.9, 0] };
+/** Length of a button or key move: short enough to feel instant, long enough to follow. */
+const MOVE_MS = 180;
 
 /**
  * Creates the 3D viewer on a canvas.
@@ -47,9 +62,9 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
   scene.add(keyLight);
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
-  camera.position.set(0, 1, 3.4);
+  camera.position.set(...START_VIEW.position);
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, 0.95, 0);
+  controls.target.set(...START_VIEW.target);
   controls.enableDamping = true;
   controls.minDistance = 0.15;
   controls.maxDistance = 8;
@@ -108,6 +123,70 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
   let needsRender = true;
   let interactivePending = false;
   let interactiveSent = false;
+  const loadedChunks = new Set<string>();
+  let lod0CompleteSent = false;
+  let lod0CompletePending = false;
+
+  // --- Animated view moves (buttons and keys) ---
+  interface MoveAnimation {
+    from: CameraView;
+    to: CameraView;
+    startedAt: number;
+  }
+  let moveAnimation: MoveAnimation | null = null;
+  const currentView = (): CameraView => ({
+    position: [camera.position.x, camera.position.y, camera.position.z],
+    target: [controls.target.x, controls.target.y, controls.target.z],
+  });
+  const applyView = (view: CameraView): void => {
+    camera.position.set(...view.position);
+    controls.target.set(...view.target);
+    needsRender = true;
+  };
+  /** Cancels drag momentum (damping) and returns the view that is on screen. */
+  function stopInertia(): CameraView {
+    const onScreen = currentView();
+    controls.enableDamping = false;
+    controls.update();
+    controls.enableDamping = true;
+    applyView(onScreen);
+    return onScreen;
+  }
+  const prefersReducedMotion = (): boolean =>
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /**
+   * Builds the next view from where the move is heading (not from the half-way picture), so a
+   * held key adds up smoothly; the animation then starts from what is on screen now.
+   */
+  function moveView(
+    next: (base: CameraView) => CameraView,
+    options: { capOrbit?: boolean } = {},
+  ): void {
+    // Stop drag momentum first: leftover damping would keep turning the camera during the move
+    // and Reset would not land on the start view.
+    const onScreen = stopInertia();
+
+    if (prefersReducedMotion()) {
+      moveAnimation = null;
+      applyView(next(onScreen));
+      return;
+    }
+    const plan = planMove(onScreen, moveAnimation ? moveAnimation.to : null, next, options);
+    if (!plan) return;
+    moveAnimation = { ...plan, startedAt: performance.now() };
+    needsRender = true;
+  }
+  function stepMoveAnimation(now: number): void {
+    if (!moveAnimation) return;
+    const t = (now - moveAnimation.startedAt) / MOVE_MS;
+    applyView(interpolateView(moveAnimation.from, moveAnimation.to, easeOutCubic(t)));
+    if (t >= 1) moveAnimation = null;
+  }
+  // Dragging or scrolling takes over from any running animation.
+  controls.addEventListener('start', () => {
+    moveAnimation = null;
+  });
 
   const isSystemVisible = (system: BodySystemId) => visibleSystems.includes(system);
 
@@ -148,6 +227,8 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
     const direction = camera.position.clone().sub(controls.target).normalize();
+    moveAnimation = null;
+    stopInertia();
     controls.target.copy(center);
     camera.position.copy(center).addScaledVector(direction, Math.max(size * 3, 0.45));
     needsRender = true;
@@ -208,9 +289,17 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
       bytes: chunk.bytes,
       ms: Math.round(performance.now() - started),
     });
+    loadedChunks.add(chunk.id);
     if (!interactiveSent && chunk.lod === 0) {
       interactiveSent = true;
       interactivePending = true;
+    }
+    if (!lod0CompleteSent && manifest && chunk.lod === 0) {
+      const lowDetail = manifest.chunks.filter((c) => c.lod === 0 && isSystemVisible(c.system));
+      if (lowDetail.every((c) => loadedChunks.has(c.id))) {
+        lod0CompleteSent = true;
+        lod0CompletePending = true;
+      }
     }
   }
 
@@ -259,25 +348,48 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
     }
   }
 
-  async function fetchManifest(): Promise<AssetManifest> {
-    let response = await fetch(manifestUrl, { signal: abort.signal });
-    // Some hosts answer a missing file with the app's index.html, so check the type too.
-    const missing =
-      response.status === 404 ||
-      (response.ok && !(response.headers.get('content-type') ?? '').includes('json'));
-    if (missing && options.fallbackManifestUrl) {
-      manifestUrl = new URL(options.fallbackManifestUrl, window.location.href);
-      response = await fetch(manifestUrl, { signal: abort.signal });
-    }
+  type ManifestAttempt =
+    | { manifest: AssetManifest }
+    | {
+        error: string;
+        /** The file is not there (or is not a manifest), so a fallback may be used. */ missing: boolean;
+      };
+
+  /**
+   * Some hosts answer a missing file with HTTP 200 and the app's index.html, or serve JSON
+   * as octet-stream, so "missing" is decided by whether the body parses as a manifest,
+   * not by the status or content type.
+   */
+  async function tryManifest(url: URL): Promise<ManifestAttempt> {
+    const response = await fetch(url, { signal: abort.signal });
     if (!response.ok) {
-      throw new Error(`Could not load the asset manifest (HTTP ${response.status})`);
+      void response.body?.cancel();
+      return {
+        error: `Could not load the asset manifest (HTTP ${response.status})`,
+        missing: response.status === 404,
+      };
     }
-    const json = (await response.json()) as AssetManifest;
+    let json: AssetManifest;
+    try {
+      json = (await response.json()) as AssetManifest;
+    } catch {
+      return { error: 'The asset manifest is not valid JSON', missing: true };
+    }
     // The asset pipeline validates the full schema at build time; keep the runtime check cheap.
-    if (json.schemaVersion !== 1 || !Array.isArray(json.chunks)) {
-      throw new Error('Unsupported asset manifest');
+    if (json?.schemaVersion !== 1 || !Array.isArray(json.chunks)) {
+      return { error: 'Unsupported asset manifest', missing: true };
     }
-    return json;
+    return { manifest: json };
+  }
+
+  async function fetchManifest(): Promise<AssetManifest> {
+    let attempt = await tryManifest(manifestUrl);
+    if ('error' in attempt && attempt.missing && options.fallbackManifestUrl) {
+      manifestUrl = new URL(options.fallbackManifestUrl, window.location.href);
+      attempt = await tryManifest(manifestUrl);
+    }
+    if ('error' in attempt) throw new Error(attempt.error);
+    return attempt.manifest;
   }
 
   fetchManifest()
@@ -293,7 +405,12 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
     })
     .catch((error: unknown) => {
       if (abort.signal.aborted) return;
-      emit({ type: 'error', message: error instanceof Error ? error.message : String(error) });
+      // Without a manifest there is nothing to show, so the app offers a retry.
+      emit({
+        type: 'error',
+        message: error instanceof Error ? error.message : String(error),
+        fatal: true,
+      });
     });
 
   // --- Tap to select ---
@@ -344,6 +461,7 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
   resize();
 
   renderer.setAnimationLoop(() => {
+    stepMoveAnimation(performance.now());
     const moved = controls.update();
     if (!moved && !needsRender) return;
     needsRender = false;
@@ -351,6 +469,10 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
     if (interactivePending) {
       interactivePending = false;
       emit({ type: 'interactive', ms: Math.round(performance.now()) });
+    }
+    if (lod0CompletePending) {
+      lod0CompletePending = false;
+      emit({ type: 'lod0-complete', ms: Math.round(performance.now()) });
     }
   });
 
@@ -390,6 +512,33 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
       isolated = null;
       fadeFocus = null;
       applyAll();
+    },
+    rotate(direction) {
+      moveView(
+        (base) =>
+          rotateView(base, direction, {
+            minPolarAngle: controls.minPolarAngle,
+            maxPolarAngle: controls.maxPolarAngle,
+          }),
+        { capOrbit: true },
+      );
+    },
+    pan(direction) {
+      moveView((base) => panView(base, direction, { fovDeg: camera.fov }));
+    },
+    zoom(direction) {
+      moveView((base) =>
+        zoomView(base, direction, {
+          minDistance: controls.minDistance,
+          maxDistance: controls.maxDistance,
+        }),
+      );
+    },
+    resetView() {
+      moveView(() => cloneView(START_VIEW));
+    },
+    getView() {
+      return currentView();
     },
     dispose() {
       abort.abort();

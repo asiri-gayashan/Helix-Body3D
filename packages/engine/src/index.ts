@@ -8,3 +8,4 @@ export type {
   ViewerEvent,
   ViewerOptions,
 } from './types.js';
+export type { CameraView, Direction, ZoomDirection } from './camera-moves.js';

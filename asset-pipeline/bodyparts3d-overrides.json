@@ -1,0 +1,84 @@
+{
+  "$comment": "Human decisions for the BodyParts3D importer (scripts/import-bodyparts3d.mjs). structures: per FMA ID, always with a reason: \"exclude\": true (no mesh, no content entry) or \"aliasOf\": \"FMA:<n>\" (no mesh or content entry of its own; recorded in the atlas index only); or expert corrections \"en\", \"system\", \"region\" that win over the importer; and \"dropReviewedContent\": true to accept that a reviewed entry leaves the content file. elements: per element file, a new \"concept\" or \"exclude\": true. allowedOverlaps: pairs of structure IDs or element files that may share space. The import stops when meshes share or contain each other and this file does not decide it. Every entry below is a default picked by the asset pipeline: the anatomy expert must confirm or change it (see reports/bodyparts3d-duplicates.md).",
+  "structures": {
+    "FMA:14812": {
+      "aliasOf": "FMA:50737",
+      "reason": "Celiac trunk and celiac artery are one mesh (FJ3421 vs FJ1846, 100% same space): two names for one vessel. Kept the celiac artery, the concept BodyParts3D uses in its PART-OF tree. Anatomy expert must confirm (the TA2 term is coeliac trunk; the English name can be changed in content)."
+    },
+    "FMA:71904": {
+      "aliasOf": "FMA:50735",
+      "reason": "Pre-hepatic portal vein and hepatic portal vein are one mesh (FJ3082 vs FJ1853, 100% same space). Kept the hepatic portal vein. Anatomy expert must confirm."
+    },
+    "FMA:14831": {
+      "aliasOf": "FMA:14824",
+      "reason": "Marginal artery of colon and marginal colic artery are one mesh (FJ3534 vs FJ2025, 100% same space): two names for one vessel. Kept the lower FMA ID; the English name can be changed in content. Anatomy expert must confirm."
+    },
+    "FMA:63120": {
+      "aliasOf": "FMA:7198",
+      "reason": "Parenchyma of pancreas and pancreas are one mesh (FJ2629 vs FJ1895, 99% same space). Kept the pancreas. Anatomy expert must confirm."
+    },
+    "FMA:66358": {
+      "aliasOf": "FMA:14749",
+      "reason": "Trunk of superior mesenteric artery (FJ3644) lies inside the superior mesenteric artery mesh (FJ1928, 70% same space; 83% of each inside the other). The trunk is part of the artery: kept the whole artery as the tappable structure. Anatomy expert must confirm."
+    },
+    "FMA:66363": {
+      "aliasOf": "FMA:14752",
+      "reason": "Trunk of right renal artery (FJ3576) lies inside the right renal artery mesh (FJ2038, 77% same space). The trunk is part of the artery: kept the whole artery. Anatomy expert must confirm."
+    },
+    "FMA:66364": {
+      "aliasOf": "FMA:14753",
+      "reason": "Trunk of left renal artery (FJ3476) and the left renal artery (FJ2046) share 93% of their space. The trunk is part of the artery: kept the whole artery. Anatomy expert must confirm."
+    },
+    "FMA:76903": {
+      "aliasOf": "FMA:71889",
+      "reason": "Left duct of caudate lobe of liver and caudate lobe tributary of left hepatic biliary tree are one mesh (FJ3094 vs FJ1883, 100% same space): two names for one duct. Kept the concept used in BodyParts3D's PART-OF tree. Anatomy expert must confirm."
+    },
+    "FMA:14809": {
+      "exclude": true,
+      "reason": "Ileal artery (FJ3437) and ileal branch of inferior branch of ileocolic artery (FJ2034) share 65% of their space (about 80% of each inside the other) in the right iliac fossa, near the ileocaecal junction. They are different vessels, so one label is probably wrong. Default: kept the more specific ileocolic branch, removed the generic ileal artery. Anatomy expert must confirm which label fits the mesh."
+    },
+    "FMA:4771": {
+      "exclude": true,
+      "reason": "ANATOMY EXPERT, PLEASE CHECK: different vessels share one mesh. Right superior epigastric vein (FJ3615) and right superficial epigastric vein (FJ2178) occupy 97% of the same space, from groin to lower abdomen (source z 805 to 933 mm), beside the right superficial epigastric artery (z 806 to 958 mm); the right superior epigastric artery runs higher, in the upper abdominal wall (z 1008 to 1175 mm). Default: kept 'superficial', removed 'superior'. No superior epigastric vein is shown until the expert decides."
+    },
+    "FMA:4785": {
+      "exclude": true,
+      "reason": "ANATOMY EXPERT, PLEASE CHECK: different vessels share one mesh. Left superior epigastric vein (FJ3530) and left superficial epigastric vein (FJ2122) occupy 89% of the same space, from groin to lower abdomen (source z 807 to 933 mm), mirroring the right side (FMA:4771). Default: kept 'superficial', removed 'superior'. No superior epigastric vein is shown until the expert decides."
+    },
+    "FMA:15745": {
+      "exclude": true,
+      "reason": "Hepatovenous segment VII (FJ2409) shares 89% of its space with segment VI (FJ2822) and contains 99% of it; both lie in the posterior-inferior right liver (source z 1028 to 1111 mm), where segment VI belongs. Default: kept VI, removed the VII label. The mesh in the posterior-superior position (FJ2823, imported as part of segment VIII and identical in shape to the 'segment IX' mesh) may be the real segment VII: anatomy expert must confirm; an element override \"FJ2823\": { \"concept\": \"FMA:15745\" } would move it."
+    },
+    "FMA:15747": {
+      "exclude": true,
+      "reason": "Hepatovenous segment IX (FJ1858, 280 cm3) shares 97% of its space with FJ2823, one of the two meshes of segment VIII; a segment IX (part of the caudate lobe, where it is described at all) is far smaller. Default: removed the IX label. Anatomy expert must confirm (see FMA:15745 for the likely real identity of this mesh)."
+    }
+  },
+  "elements": {
+    "FJ3122": {
+      "exclude": true,
+      "reason": "Trunk of right portal vein (FMA:82695): its only mesh lies 98% inside FJ3073, the anterior superior segmental branch of right portal vein, so tapping there is ambiguous. Default: removed this mesh, so the trunk is not shown. Anatomy expert must confirm."
+    },
+    "FJ3117": {
+      "exclude": true,
+      "reason": "Trunk of right hepatic artery (FMA:70456): its only mesh lies 97% inside FJ3076, the anterior superior segmental hepatic artery. Default: removed this mesh, so the trunk is not shown. Anatomy expert must confirm."
+    },
+    "FJ3116": {
+      "exclude": true,
+      "reason": "One of the two meshes of the posterior superior segmental hepatic artery (FMA:70445) lies 98% inside FJ1924, the right lobe branch of right hepatic artery. Default: removed this mesh; the structure keeps FJ3115. Anatomy expert must confirm."
+    },
+    "FJ1916": {
+      "exclude": true,
+      "reason": "Caudate lobe branch of right hepatic artery (FMA:70447): its only mesh (after removing its exact copy FJ2386) lies 91% inside FJ3115, the posterior superior segmental hepatic artery. Default: removed this mesh, so the branch is not shown. Anatomy expert must confirm."
+    },
+    "FJ1672": {
+      "exclude": true,
+      "reason": "Basilar artery (FMA:50542) has two meshes; FJ1672 lies 92% inside FJ1844, a partial copy. Default: removed FJ1672, kept FJ1844. Anatomy expert must confirm."
+    },
+    "FJ2624": {
+      "exclude": true,
+      "reason": "Proximal part of jejunum (FMA:16981): FJ2624 lies 86% inside FJ2625 of the same structure, a partial copy. Default: removed FJ2624, kept FJ2625 and the other jejunum meshes. Anatomy expert must confirm."
+    }
+  },
+  "allowedOverlaps": []
+}

@@ -35,19 +35,27 @@ export const MODEL_SETS = {
 } as const;
 export type ModelSetId = keyof typeof MODEL_SETS;
 
-/**
- * `?models=demo` forces the placeholder shapes; otherwise the real atlas is used, falling
- * back to the demo shapes when the real 3D data has not been built (fresh checkout, CI).
- */
+/** `?models=demo` forces the placeholder shapes; otherwise the real atlas is used. */
 export function preferredModelSet(): ModelSetId {
   const value = new URLSearchParams(window.location.search).get('models');
   return value === 'demo' ? 'demo' : 'bodyparts3d';
 }
 
-/** Which model set a loaded manifest URL belongs to. */
-export function modelSetForUrl(url: string): ModelSetId {
-  return new URL(url).pathname === MODEL_SETS.demo.manifestUrl ? 'demo' : 'bodyparts3d';
+/** Which model set a loaded manifest URL belongs to, or null when it is none of them. */
+export function modelSetForUrl(url: string): ModelSetId | null {
+  const { pathname } = new URL(url);
+  const match = (Object.keys(MODEL_SETS) as ModelSetId[]).find(
+    (id) => MODEL_SETS[id].manifestUrl === pathname,
+  );
+  return match ?? null;
 }
+
+/**
+ * Placeholder shapes may replace a missing atlas only in development, or in a build made with
+ * `VITE_DEMO_FALLBACK=true` (CI). A production build never shows them by accident: it shows an error.
+ */
+export const demoFallbackAllowed: boolean =
+  import.meta.env.DEV || import.meta.env.VITE_DEMO_FALLBACK === 'true';
 
 const REGION_NAMES: Record<Structure['region'], string> = {
   'head-neck': 'Head and neck',

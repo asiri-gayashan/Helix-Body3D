@@ -414,7 +414,7 @@
         "en": "Right vertebral artery"
       },
       "system": "cardiovascular",
-      "region": "back",
+      "region": "head-neck",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -533,7 +533,7 @@
         "en": "Left vertebral artery"
       },
       "system": "cardiovascular",
-      "region": "back",
+      "region": "head-neck",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -1004,46 +1004,12 @@
       }
     },
     {
-      "id": "FMA:4771",
-      "names": {
-        "en": "Right superior epigastric vein"
-      },
-      "system": "cardiovascular",
-      "region": "pelvis",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
       "id": "FMA:4772",
       "names": {
         "en": "Right musculophrenic vein"
       },
       "system": "cardiovascular",
       "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:4785",
-      "names": {
-        "en": "Left superior epigastric vein"
-      },
-      "system": "cardiovascular",
-      "region": "pelvis",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -1671,7 +1637,7 @@
       "names": {
         "en": "Anterior papillary muscle of right ventricle"
       },
-      "system": "muscular",
+      "system": "cardiovascular",
       "region": "thorax",
       "sources": [
         {
@@ -1688,7 +1654,7 @@
       "names": {
         "en": "Posterior papillary muscle of right ventricle"
       },
-      "system": "muscular",
+      "system": "cardiovascular",
       "region": "thorax",
       "sources": [
         {
@@ -1705,7 +1671,7 @@
       "names": {
         "en": "Septal papillary muscle of right ventricle"
       },
-      "system": "muscular",
+      "system": "cardiovascular",
       "region": "thorax",
       "sources": [
         {
@@ -1722,7 +1688,7 @@
       "names": {
         "en": "Lateral papillary muscle of left ventricle"
       },
-      "system": "muscular",
+      "system": "cardiovascular",
       "region": "thorax",
       "sources": [
         {
@@ -1739,7 +1705,7 @@
       "names": {
         "en": "Anterolateral head of lateral papillary muscle of left ventricle"
       },
-      "system": "muscular",
+      "system": "cardiovascular",
       "region": "thorax",
       "sources": [
         {
@@ -3129,23 +3095,6 @@
       }
     },
     {
-      "id": "FMA:9623",
-      "names": {
-        "en": "Perineal muscle"
-      },
-      "system": "muscular",
-      "region": "back",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
       "id": "FMA:9710",
       "names": {
         "en": "Vomer"
@@ -3491,7 +3440,7 @@
         "en": "Left suprascapular artery"
       },
       "system": "cardiovascular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -3576,7 +3525,7 @@
         "en": "Right suprascapular artery"
       },
       "system": "cardiovascular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -3695,7 +3644,7 @@
         "en": "Atlas"
       },
       "system": "skeletal",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -3712,7 +3661,7 @@
         "en": "Axis"
       },
       "system": "skeletal",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -4511,7 +4460,7 @@
         "en": "Right serratus posterior superior"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -4528,7 +4477,7 @@
         "en": "Left serratus posterior superior"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -4647,7 +4596,7 @@
         "en": "Right subscapularis"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -4664,7 +4613,7 @@
         "en": "Left subscapularis"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -5815,23 +5764,6 @@
       }
     },
     {
-      "id": "FMA:14809",
-      "names": {
-        "en": "Ileal artery"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
       "id": "FMA:14810",
       "names": {
         "en": "Middle colic artery"
@@ -5852,23 +5784,6 @@
       "id": "FMA:14811",
       "names": {
         "en": "Right colic artery"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:14812",
-      "names": {
-        "en": "Celiac trunk"
       },
       "system": "cardiovascular",
       "region": "abdomen",
@@ -6070,23 +5985,6 @@
       }
     },
     {
-      "id": "FMA:14831",
-      "names": {
-        "en": "Marginal artery of colon"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
       "id": "FMA:14832",
       "names": {
         "en": "Superior rectal artery"
@@ -6159,7 +6057,7 @@
       "names": {
         "en": "Taenia mesocolica"
       },
-      "system": "muscular",
+      "system": "digestive",
       "region": "abdomen",
       "sources": [
         {
@@ -6176,7 +6074,7 @@
       "names": {
         "en": "Taenia omentalis"
       },
-      "system": "muscular",
+      "system": "digestive",
       "region": "abdomen",
       "sources": [
         {
@@ -6193,7 +6091,7 @@
       "names": {
         "en": "Taenia libera"
       },
-      "system": "muscular",
+      "system": "digestive",
       "region": "abdomen",
       "sources": [
         {
@@ -6701,7 +6599,7 @@
     {
       "id": "FMA:15739",
       "names": {
-        "en": "Hepatovenous segment ii"
+        "en": "Hepatovenous segment II"
       },
       "system": "digestive",
       "region": "abdomen",
@@ -6718,7 +6616,7 @@
     {
       "id": "FMA:15741",
       "names": {
-        "en": "Hepatovenous segment iii"
+        "en": "Hepatovenous segment III"
       },
       "system": "digestive",
       "region": "abdomen",
@@ -6735,7 +6633,7 @@
     {
       "id": "FMA:15742",
       "names": {
-        "en": "Hepatovenous segment iv"
+        "en": "Hepatovenous segment IV"
       },
       "system": "digestive",
       "region": "abdomen",
@@ -6752,7 +6650,7 @@
     {
       "id": "FMA:15743",
       "names": {
-        "en": "Hepatovenous segment v"
+        "en": "Hepatovenous segment V"
       },
       "system": "digestive",
       "region": "abdomen",
@@ -6769,24 +6667,7 @@
     {
       "id": "FMA:15744",
       "names": {
-        "en": "Hepatovenous segment vi"
-      },
-      "system": "digestive",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:15745",
-      "names": {
-        "en": "Hepatovenous segment vii"
+        "en": "Hepatovenous segment VI"
       },
       "system": "digestive",
       "region": "abdomen",
@@ -6803,24 +6684,7 @@
     {
       "id": "FMA:15746",
       "names": {
-        "en": "Hepatovenous segment viii"
-      },
-      "system": "digestive",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:15747",
-      "names": {
-        "en": "Hepatovenous segment ix"
+        "en": "Hepatovenous segment VIII"
       },
       "system": "digestive",
       "region": "abdomen",
@@ -8098,7 +7962,7 @@
         "en": "External anal sphincter"
       },
       "system": "muscular",
-      "region": "back",
+      "region": "pelvis",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9271,7 +9135,7 @@
         "en": "Right subscapular artery"
       },
       "system": "cardiovascular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9288,7 +9152,7 @@
         "en": "Left subscapular artery"
       },
       "system": "cardiovascular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9543,7 +9407,7 @@
         "en": "Right splenius capitis"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9560,7 +9424,7 @@
         "en": "Left splenius capitis"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9679,7 +9543,7 @@
         "en": "Right iliocostalis cervicis"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9696,7 +9560,7 @@
         "en": "Left iliocostalis cervicis"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9747,7 +9611,7 @@
         "en": "Right longissimus capitis"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9764,7 +9628,7 @@
         "en": "Left longissimus capitis"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9781,7 +9645,7 @@
         "en": "Right longissimus cervicis"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -9798,7 +9662,7 @@
         "en": "Left longissimus cervicis"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -10223,7 +10087,7 @@
         "en": "Lateral lumbar intertransversarius"
       },
       "system": "muscular",
-      "region": "abdomen",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -10240,7 +10104,7 @@
         "en": "Medial lumbar intertransversarius"
       },
       "system": "muscular",
-      "region": "abdomen",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -10376,7 +10240,7 @@
         "en": "Right semispinalis cervicis"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -10393,7 +10257,7 @@
         "en": "Left semispinalis cervicis"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -10410,7 +10274,7 @@
         "en": "Right semispinalis capitis"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -10427,7 +10291,7 @@
         "en": "Left semispinalis capitis"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -11056,7 +10920,7 @@
         "en": "Right lumbar rotator"
       },
       "system": "muscular",
-      "region": "abdomen",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -11073,7 +10937,7 @@
         "en": "Left lumbar rotator"
       },
       "system": "muscular",
-      "region": "abdomen",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -11090,7 +10954,7 @@
         "en": "Right subscapular vein"
       },
       "system": "cardiovascular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -11107,7 +10971,7 @@
         "en": "Left subscapular vein"
       },
       "system": "cardiovascular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12756,7 +12620,7 @@
         "en": "Right rectus capitis posterior major"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12773,7 +12637,7 @@
         "en": "Left rectus capitis posterior major"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12790,7 +12654,7 @@
         "en": "Right rectus capitis posterior minor"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12807,7 +12671,7 @@
         "en": "Left rectus capitis posterior minor"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12824,7 +12688,7 @@
         "en": "Right obliquus capitis superior"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12841,7 +12705,7 @@
         "en": "Left obliquus capitis superior"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12858,7 +12722,7 @@
         "en": "Right obliquus capitis inferior"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12875,7 +12739,7 @@
         "en": "Left obliquus capitis inferior"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12892,7 +12756,7 @@
         "en": "Right levator scapulae"
       },
       "system": "muscular",
-      "region": "upper-limb",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12909,7 +12773,7 @@
         "en": "Left levator scapulae"
       },
       "system": "muscular",
-      "region": "upper-limb",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12926,7 +12790,7 @@
         "en": "Right supraspinatus"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12943,7 +12807,7 @@
         "en": "Left supraspinatus"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12960,7 +12824,7 @@
         "en": "Right infraspinatus muscle"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12977,7 +12841,7 @@
         "en": "Left infraspinatus muscle"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -12994,7 +12858,7 @@
         "en": "Right teres major"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13011,7 +12875,7 @@
         "en": "Left teres major"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13028,7 +12892,7 @@
         "en": "Right teres minor"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13045,7 +12909,7 @@
         "en": "Left teres minor"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13538,7 +13402,7 @@
         "en": "Descending part of right trapezius"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13555,7 +13419,7 @@
         "en": "Descending part of left trapezius"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13572,7 +13436,7 @@
         "en": "Clavicular part of right deltoid"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13589,7 +13453,7 @@
         "en": "Clavicular part of left deltoid"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13640,7 +13504,7 @@
         "en": "Spinal part of right deltoid"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -13657,7 +13521,7 @@
         "en": "Spinal part of left deltoid"
       },
       "system": "muscular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -17380,7 +17244,7 @@
         "en": "Right coccygeus"
       },
       "system": "muscular",
-      "region": "back",
+      "region": "pelvis",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -17397,7 +17261,7 @@
         "en": "Left coccygeus"
       },
       "system": "muscular",
-      "region": "back",
+      "region": "pelvis",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -18365,7 +18229,7 @@
       "names": {
         "en": "Check ligament of right lateral rectus"
       },
-      "system": "skeletal",
+      "system": "sense-organs",
       "region": "head-neck",
       "sources": [
         {
@@ -18382,7 +18246,7 @@
       "names": {
         "en": "Check ligament of left lateral rectus"
       },
-      "system": "skeletal",
+      "system": "sense-organs",
       "region": "head-neck",
       "sources": [
         {
@@ -18399,7 +18263,7 @@
       "names": {
         "en": "Check ligament of right medial rectus"
       },
-      "system": "skeletal",
+      "system": "sense-organs",
       "region": "head-neck",
       "sources": [
         {
@@ -18416,7 +18280,7 @@
       "names": {
         "en": "Check ligament of left medial rectus"
       },
-      "system": "skeletal",
+      "system": "sense-organs",
       "region": "head-neck",
       "sources": [
         {
@@ -20185,7 +20049,7 @@
         "en": "Right suprascapular vein"
       },
       "system": "cardiovascular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -20202,7 +20066,7 @@
         "en": "Left suprascapular vein"
       },
       "system": "cardiovascular",
-      "region": "thorax",
+      "region": "upper-limb",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -21561,7 +21425,7 @@
       "names": {
         "en": "Thyro-epiglottic ligament"
       },
-      "system": "skeletal",
+      "system": "respiratory",
       "region": "head-neck",
       "sources": [
         {
@@ -22513,7 +22377,7 @@
       "names": {
         "en": "Suspensory ligament of right lens"
       },
-      "system": "skeletal",
+      "system": "sense-organs",
       "region": "head-neck",
       "sources": [
         {
@@ -22530,7 +22394,7 @@
       "names": {
         "en": "Suspensory ligament of left lens"
       },
-      "system": "skeletal",
+      "system": "sense-organs",
       "region": "head-neck",
       "sources": [
         {
@@ -23308,23 +23172,6 @@
       }
     },
     {
-      "id": "FMA:63120",
-      "names": {
-        "en": "Parenchyma of pancreas"
-      },
-      "system": "digestive",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
       "id": "FMA:63822",
       "names": {
         "en": "Posterior intercostal arteries"
@@ -23552,57 +23399,6 @@
       },
       "system": "cardiovascular",
       "region": "thorax",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:66358",
-      "names": {
-        "en": "Trunk of superior mesenteric artery"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:66363",
-      "names": {
-        "en": "Trunk of right renal artery"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:66364",
-      "names": {
-        "en": "Trunk of left renal artery"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -24855,23 +24651,6 @@
       }
     },
     {
-      "id": "FMA:70447",
-      "names": {
-        "en": "Caudate lobe branch of right hepatic artery"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
       "id": "FMA:70449",
       "names": {
         "en": "Medial superior segmental hepatic artery"
@@ -24943,23 +24722,6 @@
       "id": "FMA:70455",
       "names": {
         "en": "Caudate lobe branch of left hepatic artery"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:70456",
-      "names": {
-        "en": "Trunk of right hepatic artery"
       },
       "system": "cardiovascular",
       "region": "abdomen",
@@ -25676,23 +25438,6 @@
         "en": "Caudate lobe tributary of left hepatic biliary tree"
       },
       "system": "digestive",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:71904",
-      "names": {
-        "en": "Pre-hepatic portal vein"
-      },
-      "system": "cardiovascular",
       "region": "abdomen",
       "sources": [
         {
@@ -27048,23 +26793,6 @@
       }
     },
     {
-      "id": "FMA:76903",
-      "names": {
-        "en": "Left duct of caudate lobe of liver"
-      },
-      "system": "digestive",
-      "region": "abdomen",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
       "id": "FMA:77168",
       "names": {
         "en": "Median sacral vein"
@@ -27087,7 +26815,7 @@
         "en": "Spinalis"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -27325,7 +27053,7 @@
         "en": "Central canal of spinal cord"
       },
       "system": "nervous",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -27376,7 +27104,7 @@
         "en": "Right cervical rotator"
       },
       "system": "muscular",
-      "region": "head-neck",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
@@ -27393,24 +27121,7 @@
         "en": "Left cervical rotator"
       },
       "system": "muscular",
-      "region": "head-neck",
-      "sources": [
-        {
-          "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",
-          "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/"
-        }
-      ],
-      "review": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "FMA:82695",
-      "names": {
-        "en": "Trunk of right portal vein"
-      },
-      "system": "cardiovascular",
-      "region": "abdomen",
+      "region": "back",
       "sources": [
         {
           "title": "BodyParts3D 4.0, The Database Center for Life Science (CC BY 4.0)",

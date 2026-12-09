@@ -1,4 +1,5 @@
 import type { BodySystemId, Lod } from '@helix/content-schema';
+import type { CameraView, Direction, ZoomDirection } from './camera-moves.js';
 
 export type RenderBackend = 'webgpu' | 'webgl2';
 
@@ -18,7 +19,13 @@ export type ViewerEvent =
   /** Every chunk the current view needs (both detail levels) has loaded. */
   | { type: 'idle' }
   | { type: 'select'; structureId: string | null }
-  | { type: 'error'; message: string };
+  /**
+   * Every low-detail chunk of the visible systems is on screen: the whole body can be seen,
+   * not just its first part. `interactive` fires earlier (first chunk), so both are measured.
+   */
+  | { type: 'lod0-complete'; ms: number }
+  /** `fatal`: nothing can be shown (for example no manifest), so the app should offer a retry. */
+  | { type: 'error'; message: string; fatal?: boolean };
 
 export interface ViewerOptions {
   canvas: HTMLCanvasElement;
@@ -51,5 +58,18 @@ export interface Viewer {
   fadeOthers(structureId: string): void;
   /** Undoes hide, isolate and fade. */
   showAll(): void;
+  /**
+   * Turns the model 15 degrees, as if dragging it that way. Animated (instant when the user
+   * prefers reduced motion); repeated calls add up, so a held key keeps turning smoothly.
+   */
+  rotate(direction: Direction): void;
+  /** Slides the view by about 10% of the visible height. The model moves the way the arrow points. */
+  pan(direction: Direction): void;
+  /** Moves the camera 1.25x closer or further, within the controls' distance limits. */
+  zoom(direction: ZoomDirection): void;
+  /** Returns to the view the app started in. */
+  resetView(): void;
+  /** Where the camera is now. Useful for tests and a future "share this view" link. */
+  getView(): CameraView;
   dispose(): void;
 }

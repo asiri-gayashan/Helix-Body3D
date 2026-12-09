@@ -11,7 +11,7 @@
     "webgpuPathTotalMaxGzipKb": 360
   },
   "content": {
-    "$comment": "Structure names and descriptions. Loaded in parallel with the 3D data and not needed to rotate or tap, so they are not part of the JavaScript path totals.",
+    "$comment": "Structure names and descriptions. Loaded in parallel with the 3D data. The largest file counts toward the JavaScript path totals (ADR 0003) and also has its own limit here.",
     "chunkPrefixes": ["bodyparts3d-", "demo-"],
     "maxGzipKb": 120
   },

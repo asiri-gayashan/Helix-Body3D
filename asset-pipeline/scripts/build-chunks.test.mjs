@@ -46,7 +46,7 @@ test('buildChunks writes both detail levels, a smaller lod 0, and a valid manife
   const outDir = await mkdtemp(join(tmpdir(), 'helix-out-'));
   try {
     await io.write(join(inputDir, 'skeletal__head-neck.glb'), sphereDocument('FMA:46565'));
-    const manifest = await buildChunks({ inputDir, outDir, sources: ['Test'] });
+    const manifest = await buildChunks({ inputDir, outDir, outRoot: tmpdir(), sources: ['Test'] });
 
     assert.equal(manifest.chunks.length, 2);
     const lod0 = manifest.chunks.find((c) => c.lod === 0);
@@ -63,8 +63,12 @@ test('buildChunks writes both detail levels, a smaller lod 0, and a valid manife
     const node = written.getRoot().listNodes()[0];
     assert.equal(node.getExtras().structureId, 'FMA:46565');
 
-    const onDisk = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8'));
-    assert.equal(onDisk.schemaVersion, 1);
+    const text = await readFile(join(outDir, 'manifest.json'), 'utf8');
+    assert.equal(JSON.parse(text).schemaVersion, 1);
+    assert.ok(
+      !text.includes('\n'),
+      'manifest.json is minified (it is on the loading critical path)',
+    );
   } finally {
     await rm(inputDir, { recursive: true, force: true });
     await rm(outDir, { recursive: true, force: true });
@@ -77,9 +81,30 @@ test('buildChunks rejects meshes that are not named with a structure ID', async 
   const outDir = await mkdtemp(join(tmpdir(), 'helix-out-'));
   try {
     await io.write(join(inputDir, 'skeletal__head-neck.glb'), sphereDocument('Sphere.001'));
-    await assert.rejects(buildChunks({ inputDir, outDir, sources: ['Test'] }), /structure ID/);
+    await assert.rejects(
+      buildChunks({ inputDir, outDir, outRoot: tmpdir(), sources: ['Test'] }),
+      /structure ID/,
+    );
   } finally {
     await rm(inputDir, { recursive: true, force: true });
     await rm(outDir, { recursive: true, force: true });
+  }
+});
+
+test('buildChunks refuses to delete an output folder outside its root', async () => {
+  const inputDir = await mkdtemp(join(tmpdir(), 'helix-in-'));
+  try {
+    await assert.rejects(
+      buildChunks({
+        inputDir,
+        outDir: inputDir,
+        outRoot: join(inputDir, 'models'),
+        sources: ['T'],
+      }),
+      /Refusing to delete/,
+    );
+    assert.equal((await readdir(inputDir)).length, 0, 'nothing deleted or written');
+  } finally {
+    await rm(inputDir, { recursive: true, force: true });
   }
 });

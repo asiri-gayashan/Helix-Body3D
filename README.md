@@ -9,10 +9,25 @@ Free, fast 3D anatomy for medical students.
 - **3-step loading:** a preview image shows instantly. A low-detail model you can use loads next, and detail loads in the background, only for visible systems.
 - **Renderers:** WebGPU on devices that support it, otherwise WebGL 2. Each is a separate download.
 - Real anatomy from BodyParts3D: bones, muscles, vessels, brain and cranial nerves, organs.
-- Rotate, zoom, tap to select, search (English or Latin), focus, isolate, fade others, hide, show all.
+- Rotate, zoom, tap to select, search by name (Latin names where available), focus, isolate, fade others, hide, show all.
+- **View controls:** on-screen buttons and keyboard shortcuts to rotate, move, zoom and reset the view.
 - Body system toggles, with systems loading only when turned on.
-- Status bar showing the renderer, preview time, time until usable, and bytes downloaded.
+- Status bar showing the renderer, preview time, time until usable (first chunk), time until the full low-detail view, and bytes downloaded.
 - Speed budgets checked automatically, plus unit and end-to-end tests.
+
+## Keyboard shortcuts
+
+| Keys                      | What it does                          |
+| ------------------------- | ------------------------------------- |
+| `←` `→` `↑` `↓`           | Rotate the model 15° (hold to repeat) |
+| `Shift` + `←` `→` `↑` `↓` | Move the model                        |
+| `+` or `=`                | Zoom in                               |
+| `-`                       | Zoom out                              |
+| `R` or `Home`             | Reset the view                        |
+| `?`                       | Show or hide the shortcuts list       |
+| `Esc`                     | Close the shortcuts list              |
+
+Shortcuts work while the 3D view is selected: click the model (or Tab to it) first. They are off while you type in a field, and when `Ctrl`, `Cmd` or `Alt` is held. On touch screens the buttons are one row (rotate left/right, zoom, reset) plus a **More** sheet with the rest.
 
 ## Get started (Windows)
 
@@ -54,7 +69,7 @@ The real 3D files are not in git (they go to a CDN). To build them on your compu
    `apps/web/public/models/bodyparts3d/` and the draft names to
    `content/structures/bodyparts3d.json`.
 
-Without the built atlas, the app shows the demo shapes instead.
+Without the built atlas, a production build shows an error with a Retry button. The demo shapes (with a visible banner) replace a missing atlas only in `pnpm dev` or in a build made with `VITE_DEMO_FALLBACK=true`.
 
 ### Start version control
 

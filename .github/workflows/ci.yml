@@ -27,6 +27,15 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: End-to-end tests
         run: pnpm test:e2e
+      # The check above built production mode (no demo fallback): a missing atlas shows an error
+      # with Retry. Now build the CI mode and test the fallback path (the tests read the mode
+      # from the page, so the same tests cover both).
+      - name: Build with the demo fallback and test it
+        run: |
+          VITE_DEMO_FALLBACK=true pnpm build
+          pnpm test:e2e -g "atlas missing|Retry"
+        env:
+          VITE_DEMO_FALLBACK: 'true'
       - uses: actions/upload-artifact@v5
         if: failure()
         with:

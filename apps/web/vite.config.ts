@@ -20,6 +20,8 @@ export default defineConfig(({ command }) => ({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // Lets tests/perf/check-budgets.mjs sum only the files a visitor really downloads.
+    manifest: true,
     // Real size limits are enforced by tests/perf/budgets.json (gzip), not Vite's warning.
     chunkSizeWarningLimit: 700,
   },

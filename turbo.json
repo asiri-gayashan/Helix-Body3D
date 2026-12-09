@@ -3,7 +3,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
+      "env": ["VITE_DEMO_FALLBACK"]
     },
     "typecheck": {
       "dependsOn": ["^build"]
